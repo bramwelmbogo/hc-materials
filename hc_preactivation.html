@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HC Preactivation Portal</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --primary-soft: #f0fdfa;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px 12px 36px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .app-card {
+      max-width: 500px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 20px 18px 22px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+      border: 1px solid var(--border-light);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 2px 0 16px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .gear-btn {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      color: var(--muted);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .gear-btn:active {
+      background: #e2e8f0;
+    }
+
+    .config-panel {
+      display: none;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .config-panel.open {
+      display: block;
+    }
+
+    .gps-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      border: 1px solid #99f6e4;
+      margin-bottom: 16px;
+      font-size: 0.82rem;
+    }
+
+    .gps-strip.warn {
+      background: var(--warn-bg);
+      border-color: #fde68a;
+      color: var(--warn);
+    }
+
+    .gps-strip.err {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    .gps-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .gps-title {
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .gps-strip.warn .gps-title { color: var(--warn); }
+    .gps-strip.err .gps-title { color: var(--danger); }
+
+    .gps-coords {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .mini-btn {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--primary-dark);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .req {
+      color: var(--danger);
+    }
+
+    .opt-tag {
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="url"] {
+      width: 100%;
+      padding: 12px 13px;
+      font-size: 0.96rem;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      background: #ffffff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-row input {
+      flex: 1;
+    }
+
+    .helper-text {
+      margin-top: 5px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .helper-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .seg-btn {
+      padding: 10px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .homes-subpicker {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+    }
+
+    .homes-subpicker.show {
+      display: block;
+    }
+
+    .homes-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      margin-top: 3px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .checkbox-label {
+      font-size: 0.82rem;
+      color: #334155;
+      font-weight: 500;
+    }
+
+    .checkbox-label small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-top: 2px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .primary-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid var(--primary);
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--primary);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .error-box {
+      display: none;
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: var(--danger-bg);
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .error-box.show {
+      display: block;
+    }
+
+    /* Live Progress Tracker */
+    .tracker-card {
+      display: none;
+      margin-top: 18px;
+      padding: 16px 14px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+    }
+
+    .tracker-card.show {
+      display: block;
+    }
+
+    .tracker-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .tracker-wo {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-queued { background: #fef3c7; color: #b45309; }
+    .badge-processing { background: #e0f2fe; color: #0369a1; }
+    .badge-completed { background: #dcfce7; color: #15803d; }
+    .badge-error { background: #fee2e2; color: #b91c1c; }
+
+    .stage-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .stage-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      font-size: 0.85rem;
+    }
+
+    .stage-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .stage-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    .stage-item.running {
+      border-color: #38bdf8;
+      background: #f0f9ff;
+    }
+    .stage-item.running .stage-dot {
+      background: #0284c7;
+      color: #ffffff;
+      animation: pulse 1.2s infinite;
+    }
+
+    .stage-item.done {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+    .stage-item.done .stage-dot {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .stage-item.skipped {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+    .stage-item.skipped .stage-dot {
+      background: #64748b;
+      color: #ffffff;
+    }
+
+    .stage-item.failed {
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+    .stage-item.failed .stage-dot {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .stage-state-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .tracker-msg {
+      margin-top: 12px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      color: #334155;
+    }
+
+    .tracker-msg.success {
+      background: var(--success-bg);
+      border-color: #86efac;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .tracker-msg.error {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-card">
+    <div class="header-top">
+      <div>
+        <h1>HC Preactivation</h1>
+        <p class="subtitle">Automated Office Stages: Location, Appointment, Survey &amp; BOQ</p>
+      </div>
+      <button type="button" class="gear-btn" id="toggleConfigBtn">API URL</button>
+    </div>
+
+    <div class="config-panel" id="configPanel">
+      <label for="scriptUrlInput">Google Apps Script Web App URL (/exec)</label>
+      <div class="input-row">
+        <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        <button type="button" class="mini-btn" id="saveConfigBtn">Save</button>
+      </div>
+      <div class="helper-text">Saved locally on this browser. Once finalized, paste it directly into <code>DEFAULT_APPS_SCRIPT_URL</code> in this file.</div>
+    </div>
+
+    <div class="gps-strip" id="gpsStrip">
+      <div class="gps-meta">
+        <span class="gps-title" id="gpsStatusTitle">Acquiring Phone GPS...</span>
+        <span class="gps-coords" id="gpsCoordsText">Used automatically as Pick Point fallback</span>
+      </div>
+      <button type="button" class="mini-btn" id="refreshGpsBtn">Refresh GPS</button>
+    </div>
+
+    <div class="error-box" id="formErrorBox"></div>
+
+    <form id="preactivationForm" novalidate>
+      <div class="field-group">
+        <label for="workOrderInput">Work Order Number <span class="req">*</span></label>
+        <input
+          type="text"
+          id="workOrderInput"
+          placeholder="e.g. MTNFTTH48985332 or MTNFTTO73419334"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+        />
+        <div class="helper-text">Automatically detects current portal stage and skips completed steps.</div>
+      </div>
+
+      <div class="field-group">
+        <label for="pickPointInput">Pick Point Coordinates (FAT / Sub-box / JB) <span class="opt-tag">(Auto-fallback: Phone GPS)</span></label>
+        <div class="input-row">
+          <input
+            type="text"
+            id="pickPointInput"
+            placeholder="Leave blank to use Phone GPS"
+            autocomplete="off"
+          />
+          <button type="button" class="mini-btn" id="fillPhoneGpsBtn">Use GPS</button>
+        </div>
+        <div class="helper-text">Populates <strong>Point of Presence</strong> if Survey Submission is required.</div>
+      </div>
+
+      <div class="field-group">
+        <label for="distanceInput">Survey Route Distance (meters) <span class="opt-tag">(Optional)</span></label>
+        <input
+          type="number"
+          id="distanceInput"
+          min="1"
+          max="3000"
+          step="1"
+          placeholder="Leave blank for 120m default cable"
+          inputmode="numeric"
+        />
+        <div class="helper-pill" id="cablePreviewPill">Survey &amp; BOQ Cable Length: 120 m (Default)</div>
+      </div>
+
+      <div class="field-group">
+        <label>New Pole Used?</label>
+        <div class="seg-group">
+          <button type="button" class="seg-btn active" id="poleNoBtn">No (0 Homes Passed)</button>
+          <button type="button" class="seg-btn" id="poleYesBtn">Yes (1-3 Homes)</button>
+        </div>
+        <div class="homes-subpicker" id="homesSubpicker">
+          <label style="margin-bottom:4px;">Select Homes Passed for Survey:</label>
+          <div class="homes-btns">
+            <button type="button" class="seg-btn" data-homes="1">1 Home</button>
+            <button type="button" class="seg-btn active" data-homes="2">2 Homes</button>
+            <button type="button" class="seg-btn" data-homes="3">3 Homes</button>
+          </div>
+        </div>
+      </div>
+
+      <label class="checkbox-row" for="usePhoneForClientChk">
+        <input type="checkbox" id="usePhoneForClientChk" />
+        <span class="checkbox-label">
+          Override Client Location (Stage 1) with Phone GPS
+          <small>Check only if standing at the client premises. Otherwise existing portal client coordinates are kept.</small>
+        </span>
+      </label>
+
+      <button type="submit" class="primary-btn" id="submitBtn">Run Preactivation &rarr;</button>
+    </form>
+
+    <div class="tracker-card" id="trackerCard">
+      <div class="tracker-header">
+        <span class="tracker-wo" id="trackerWoText">MTNFTTH00000000</span>
+        <span class="status-badge badge-queued" id="trackerBadge">QUEUED</span>
+      </div>
+
+      <ul class="stage-list">
+        <li class="stage-item" id="stageRow_loc">
+          <span class="stage-left"><span class="stage-dot" id="stageDot_loc">1</span>Location Confirmation</span>
+          <span class="stage-state-label" id="stageLabel_loc">Waiting</span>
+        </li>
+        <li class="stage-item" id="stageRow_appt">
+          <span class="stage-left"><span class="stage-dot" id="stageDot_appt">2</span>Appointment (Set &amp; Close)</span>
+          <span class="stage-state-label" id="stageLabel_appt">Waiting</span>
+        </li>
+        <li class="stage-item" id="stageRow_survey">
+          <span class="stage-left"><span class="stage-dot" id="stageDot_survey">3</span>Survey Submission</span>
+          <span class="stage-state-label" id="stageLabel_survey">Waiting</span>
+        </li>
+        <li class="stage-item" id="stageRow_boq">
+          <span class="stage-left"><span class="stage-dot" id="stageDot_boq">4</span>Submit BOQ</span>
+          <span class="stage-state-label" id="stageLabel_boq">Waiting</span>
+        </li>
+      </ul>
+
+      <div class="tracker-msg" id="trackerMsg">
+        Waiting for Office MTN Portal worker to claim request...
+      </div>
+
+      <button type="button" class="secondary-btn" id="resetBtn" style="display:none;">Start Another Work Order</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP (/exec) URL BELOW ONCE DEPLOYED
+    // =========================================================================
+    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwdxzZQjrtCcq-3mat6eu27N2G1a5z2Bfd9rIkEoNuE7VW_B4DXrr4-yXlVe6auCUmBdg/exec";
+
+    const LS_URL_KEY = "hc_preact_script_url";
+    const LS_ACTIVE_JOB_KEY = "hc_preact_active_job";
+
+    let phoneLat = null;
+    let phoneLng = null;
+    let phoneAcc = null;
+    let newPoleUsed = false;
+    let selectedHomesPassed = 2;
+    let pollTimer = null;
+
+    const el = (id) => document.getElementById(id);
+
+    function getAppsScriptUrl() {
+      return (localStorage.getItem(LS_URL_KEY) || DEFAULT_APPS_SCRIPT_URL || "").trim();
+    }
+
+    function initConfigPanel() {
+      const saved = getAppsScriptUrl();
+      el("scriptUrlInput").value = saved;
+      if (!saved) {
+        el("configPanel").classList.add("open");
+      }
+      el("toggleConfigBtn").addEventListener("click", () => {
+        el("configPanel").classList.toggle("open");
+      });
+      el("saveConfigBtn").addEventListener("click", () => {
+        const val = el("scriptUrlInput").value.trim();
+        if (val) {
+          localStorage.setItem(LS_URL_KEY, val);
+          el("configPanel").classList.remove("open");
+          hideError();
+        }
+      });
+    }
+
+    function requestPhoneGps() {
+      const strip = el("gpsStrip");
+      const title = el("gpsStatusTitle");
+      const coords = el("gpsCoordsText");
+
+      if (!navigator.geolocation) {
+        strip.className = "gps-strip err";
+        title.textContent = "Geolocation Not Supported";
+        coords.textContent = "Enter Pick Point coordinates manually below.";
+        return;
+      }
+
+      strip.className = "gps-strip";
+      title.textContent = "Acquiring Phone GPS...";
+      coords.textContent = "Please allow location access if prompted";
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          phoneLat = Number(pos.coords.latitude.toFixed(7));
+          phoneLng = Number(pos.coords.longitude.toFixed(7));
+          phoneAcc = Math.round(pos.coords.accuracy || 0);
+          strip.className = "gps-strip";
+          title.textContent = `Phone GPS Ready (±${phoneAcc}m)`;
+          coords.textContent = `${phoneLat}, ${phoneLng} (Active fallback)`;
+        },
+        (err) => {
+          strip.className = "gps-strip warn";
+          title.textContent = "Phone GPS Unavailable";
+          coords.textContent = "Tap Refresh GPS or enter Pick Point lat, lng manually.";
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 }
+      );
+    }
+
+    function showError(msg) {
+      const box = el("formErrorBox");
+      box.textContent = msg;
+      box.classList.add("show");
+    }
+
+    function hideError() {
+      const box = el("formErrorBox");
+      box.textContent = "";
+      box.classList.remove("show");
+    }
+
+    function updateCablePreview() {
+      const raw = el("distanceInput").value.trim();
+      const pill = el("cablePreviewPill");
+      if (raw && Number(raw) > 0) {
+        const dist = Math.round(Number(raw));
+        const cable = dist + 30;
+        pill.textContent = `Survey & BOQ Cable Length: ${cable} m (${dist}m + 30m)`;
+      } else {
+        pill.textContent = "Survey & BOQ Cable Length: 120 m (Default)";
+      }
+    }
+
+    function parseCoordPair(str) {
+      if (!str) return null;
+      const parts = str.split(",").map((s) => s.trim());
+      if (parts.length !== 2) return null;
+      const lat = Number(parts[0]);
+      const lng = Number(parts[1]);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+      if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+      return `${lat.toFixed(7)}, ${lng.toFixed(7)}`;
+    }
+
+    function hydrateFromQueryParams() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("wo")) {
+        el("workOrderInput").value = params.get("wo").trim().toUpperCase();
+      }
+      if (params.get("pop")) {
+        el("pickPointInput").value = params.get("pop").trim();
+      }
+      if (params.get("dist")) {
+        el("distanceInput").value = Math.round(Number(params.get("dist")) || 0) || "";
+        updateCablePreview();
+      }
+      if (Number(params.get("poles")) > 0) {
+        setNewPoleMode(true);
+      }
+      if (params.get("lat") && params.get("lng")) {
+        phoneLat = Number(Number(params.get("lat")).toFixed(7));
+        phoneLng = Number(Number(params.get("lng")).toFixed(7));
+        el("usePhoneForClientChk").checked = true;
+      }
+    }
+
+    function setNewPoleMode(enabled) {
+      newPoleUsed = enabled;
+      el("poleNoBtn").classList.toggle("active", !enabled);
+      el("poleYesBtn").classList.toggle("active", enabled);
+      el("homesSubpicker").classList.toggle("show", enabled);
+    }
+
+    function renderStageRow(key, num, stateStr) {
+      const row = el(`stageRow_${key}`);
+      const dot = el(`stageDot_${key}`);
+      const lbl = el(`stageLabel_${key}`);
+
+      row.className = "stage-item";
+      const st = (stateStr || "WAITING").toUpperCase();
+
+      if (st === "RUNNING") {
+        row.classList.add("running");
+        dot.textContent = "…";
+        lbl.textContent = "Submitting...";
+      } else if (st === "DONE") {
+        row.classList.add("done");
+        dot.textContent = "✓";
+        lbl.textContent = "Submitted";
+      } else if (st === "SKIPPED") {
+        row.classList.add("skipped");
+        dot.textContent = "↷";
+        lbl.textContent = "Already Closed";
+      } else if (st === "FAILED") {
+        row.classList.add("failed");
+        dot.textContent = "!";
+        lbl.textContent = "Failed";
+      } else {
+        dot.textContent = String(num);
+        lbl.textContent = "Waiting";
+      }
+    }
+
+    function updateTrackerUI(wo, status, stages, message) {
+      el("trackerCard").classList.add("show");
+      el("trackerWoText").textContent = wo;
+
+      const badge = el("trackerBadge");
+      const st = (status || "QUEUED").toUpperCase();
+      badge.textContent = st;
+      badge.className = "status-badge";
+      if (st === "QUEUED") badge.classList.add("badge-queued");
+      else if (st === "PROCESSING") badge.classList.add("badge-processing");
+      else if (st === "COMPLETED") badge.classList.add("badge-completed");
+      else badge.classList.add("badge-error");
+
+      const s = stages || {};
+      renderStageRow("loc", 1, s.loc);
+      renderStageRow("appt", 2, s.appt);
+      renderStageRow("survey", 3, s.survey);
+      renderStageRow("boq", 4, s.boq);
+
+      const msgBox = el("trackerMsg");
+      msgBox.className = "tracker-msg";
+      if (st === "COMPLETED") {
+        msgBox.classList.add("success");
+        msgBox.textContent = message || "Preactivation complete! Work order is now at Update Location Form and ready for field activation.";
+        el("resetBtn").style.display = "block";
+        el("submitBtn").disabled = false;
+      } else if (st === "ERROR") {
+        msgBox.classList.add("error");
+        msgBox.textContent = message || "Preactivation stopped with an error.";
+        el("resetBtn").style.display = "block";
+        el("submitBtn").disabled = false;
+      } else {
+        msgBox.textContent = message || "Queued — waiting for Office MTN Portal worker...";
+        el("resetBtn").style.display = "none";
+      }
+    }
+
+    function startPolling(requestId, wo) {
+      if (pollTimer) clearInterval(pollTimer);
+      const scriptUrl = getAppsScriptUrl();
+
+      const pollOnce = async () => {
+        try {
+          const url = `${scriptUrl}?action=checkPreactivation&requestId=${encodeURIComponent(requestId)}&wo=${encodeURIComponent(wo)}&_=${Date.now()}`;
+          const res = await fetch(url, { method: "GET" });
+          const data = await res.json();
+          if (!data || !data.ok) return;
+
+          updateTrackerUI(wo, data.status, data.stages, data.message);
+
+          if (data.status === "COMPLETED" || data.status === "ERROR") {
+            clearInterval(pollTimer);
+            pollTimer = null;
+            localStorage.removeItem(LS_ACTIVE_JOB_KEY);
+          }
+        } catch (e) {
+          // Keep polling quietly across brief mobile network drops
+        }
+      };
+
+      pollOnce();
+      pollTimer = setInterval(pollOnce, 3000);
+    }
+
+    async function handleFormSubmit(ev) {
+      ev.preventDefault();
+      hideError();
+
+      const scriptUrl = getAppsScriptUrl();
+      if (!scriptUrl) {
+        el("configPanel").classList.add("open");
+        showError("Please paste and save your Google Apps Script Web App (/exec) URL first.");
+        return;
+      }
+
+      const wo = el("workOrderInput").value.trim().toUpperCase();
+      el("workOrderInput").value = wo;
+      if (!/^MTNFTT[HO]\d{7,10}$/.test(wo)) {
+        showError("Enter a valid MTN FTTH/FTTO Work Order (e.g. MTNFTTH48985332 or MTNFTTO73419334).");
+        return;
+      }
+
+      const rawPop = el("pickPointInput").value.trim();
+      let finalPop = "";
+      if (rawPop) {
+        const parsed = parseCoordPair(rawPop);
+        if (!parsed) {
+          showError("Pick Point coordinates must be formatted as: latitude, longitude (e.g. 0.102905, 32.509414).");
+          return;
+        }
+        finalPop = parsed;
+      } else if (phoneLat !== null && phoneLng !== null) {
+        finalPop = `${phoneLat}, ${phoneLng}`;
+      } else {
+        showError("Phone GPS is not ready yet. Tap 'Refresh GPS' and allow location access, or type Pick Point coordinates manually.");
+        return;
+      }
+
+      const usePhoneForClient = el("usePhoneForClientChk").checked;
+      if (usePhoneForClient && (phoneLat === null || phoneLng === null)) {
+        showError("Phone GPS is required when 'Override Client Location with Phone GPS' is checked.");
+        return;
+      }
+
+      const rawDist = el("distanceInput").value.trim();
+      const distanceM = rawDist && Number(rawDist) > 0 ? Math.round(Number(rawDist)) : "";
+      const homesPassed = newPoleUsed ? selectedHomesPassed : 0;
+
+      el("submitBtn").disabled = true;
+      updateTrackerUI(wo, "QUEUED", {}, "Submitting request to Preactivation Queue...");
+
+      try {
+        const payload = {
+          action: "queuePreactivation",
+          workOrder: wo,
+          pickPointCoords: finalPop,
+          usePhoneForClient: usePhoneForClient,
+          phoneLat: phoneLat !== null ? String(phoneLat) : "",
+          phoneLng: phoneLng !== null ? String(phoneLng) : "",
+          distanceM: distanceM !== "" ? String(distanceM) : "",
+          homesPassed: String(homesPassed)
+        };
+
+        const res = await fetch(scriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) || "Queue submission failed.");
+        }
+
+        localStorage.setItem(LS_ACTIVE_JOB_KEY, JSON.stringify({ requestId: data.requestId, wo }));
+        updateTrackerUI(wo, data.status || "QUEUED", data.stages || {}, data.message || "Queued — waiting for Office MTN Portal worker...");
+        startPolling(data.requestId, wo);
+      } catch (err) {
+        el("submitBtn").disabled = false;
+        showError(`Could not queue preactivation: ${err.message}`);
+      }
+    }
+
+    // Wire events
+    document.addEventListener("DOMContentLoaded", () => {
+      initConfigPanel();
+      hydrateFromQueryParams();
+      requestPhoneGps();
+
+      el("refreshGpsBtn").addEventListener("click", requestPhoneGps);
+      el("workOrderInput").addEventListener("input", (e) => {
+        const pos = e.target.selectionStart;
+        e.target.value = e.target.value.toUpperCase();
+        if (pos !== null) e.target.setSelectionRange(pos, pos);
+      });
+      el("fillPhoneGpsBtn").addEventListener("click", () => {
+        if (phoneLat !== null && phoneLng !== null) {
+          el("pickPointInput").value = `${phoneLat}, ${phoneLng}`;
+          hideError();
+        } else {
+          showError("Phone GPS not acquired yet — tap Refresh GPS first.");
+        }
+      });
+      el("distanceInput").addEventListener("input", updateCablePreview);
+
+      el("poleNoBtn").addEventListener("click", () => setNewPoleMode(false));
+      el("poleYesBtn").addEventListener("click", () => setNewPoleMode(true));
+
+      document.querySelectorAll("#homesSubpicker .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#homesSubpicker .seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedHomesPassed = Number(btn.dataset.homes) || 2;
+        });
+      });
+
+      el("preactivationForm").addEventListener("submit", handleFormSubmit);
+
+      el("resetBtn").addEventListener("click", () => {
+        if (pollTimer) clearInterval(pollTimer);
+        localStorage.removeItem(LS_ACTIVE_JOB_KEY);
+        el("trackerCard").classList.remove("show");
+        el("workOrderInput").value = "";
+        el("pickPointInput").value = "";
+        el("distanceInput").value = "";
+        setNewPoleMode(false);
+        el("usePhoneForClientChk").checked = false;
+        updateCablePreview();
+        el("submitBtn").disabled = false;
+        hideError();
+      });
+
+      // Resume polling if page was refreshed mid-run
+      try {
+        const savedJob = JSON.parse(localStorage.getItem(LS_ACTIVE_JOB_KEY) || "null");
+        if (savedJob && savedJob.requestId && savedJob.wo && getAppsScriptUrl()) {
+          el("workOrderInput").value = savedJob.wo;
+          el("submitBtn").disabled = true;
+          updateTrackerUI(savedJob.wo, "PROCESSING", {}, "Reconnecting to active preactivation job...");
+          startPolling(savedJob.requestId, savedJob.wo);
+        }
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>
