@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>HC Field Survey &amp; Materials Report</title>
+  <title>HC Field Survey &amp; Materials</title>
 
-  <!-- Leaflet 1.9.4 CSS & JS for Satellite Route Mapping -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <!-- Clean Leaflet 1.9.4 CSS & JS (Loaded without SRI integrity/crossorigin attributes to prevent browser blocking) -->
+  <link id="leafletPrimaryCss" rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script id="leafletPrimaryJs" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-  <!-- HTML5-QRCode 2.3.8 for 16-Character Router SN Scanning -->
+  <!-- HTML5-QRCode 2.3.8 for 16-Character Router SN Barcode Scanning -->
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
   <style>
-    /* Exact CSS Theme Variables from HC Client Materials Report */
+    /* Exact Visual Theme Tokens from HC Client Materials Report */
     :root {
       --primary: #0f766e;
       --primary-dark: #115e59;
@@ -39,17 +39,16 @@
       color: var(--text);
     }
 
-    body.map-fullscreen-lock {
+    body.body-fs-lock {
       overflow: hidden;
-      padding: 0;
     }
 
     .container {
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
       background: var(--card);
       border-radius: 12px;
-      padding: 18px;
+      padding: 16px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     }
 
@@ -69,19 +68,19 @@
       display: none !important;
     }
 
-    /* ==================== TOP UNIFIED STEP SWITCHER PILLS ==================== */
-    .nav-pills {
+    /* ==================== TOP 3-STEP NAVIGATION BAR ==================== */
+    .step-nav {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       background: #f1f5f9;
       padding: 4px;
       border-radius: 10px;
-      margin-bottom: 14px;
       border: 1px solid #e2e8f0;
+      margin-bottom: 14px;
     }
 
-    .nav-pill {
+    .step-nav-btn {
       border: none;
       background: transparent;
       color: var(--muted);
@@ -91,75 +90,24 @@
       border-radius: 7px;
       cursor: pointer;
       text-align: center;
-      transition: background 0.15s ease, color 0.15s ease;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      transition: background 0.15s ease, color 0.15s ease;
     }
 
-    .nav-pill.active {
+    .step-nav-btn.active {
       background: var(--primary);
       color: #ffffff;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
     }
 
-    .nav-pill:disabled {
+    .step-nav-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
 
-    /* Prominent Skip Bar at Top of Survey */
-    .skip-banner-btn {
-      width: 100%;
-      padding: 11px 14px;
-      background: #f0fdfa;
-      color: var(--primary-dark);
-      border: 1.5px solid #99f6e4;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 14px;
-      text-align: left;
-    }
-
-    .skip-banner-btn:active {
-      background: #ccfbf1;
-    }
-
-    /* Carried-Over Survey & GPS Info Chip in Materials/Quantities */
-    .survey-carry-chip {
-      background: #f0fdfa;
-      border: 1px solid #99f6e4;
-      color: var(--primary-dark);
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .chip-mini-btn {
-      background: #ccfbf1;
-      color: var(--primary-dark);
-      border: none;
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* ==================== SHARED FORM CONTROLS ==================== */
+    /* ==================== SHARED FORM ELEMENTS ==================== */
     .field {
       margin-bottom: 14px;
     }
@@ -169,6 +117,7 @@
       font-size: 0.88rem;
       font-weight: 600;
       margin-bottom: 5px;
+      color: var(--text);
     }
 
     .req {
@@ -241,6 +190,728 @@
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover,
+    .btn-primary:active {
+      background: var(--primary-dark);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-outline-teal {
+      background: #f0fdfa;
+      color: var(--primary-dark);
+      border: 1.5px solid #99f6e4;
+    }
+
+    .error-box {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .ok-tip-box {
+      background: #f0fdf4;
+      color: var(--ok);
+      border: 1px solid #bbf7d0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      margin-top: 10px;
+    }
+
+    /* ==================== STEP 1: FIELD SURVEY STYLES ==================== */
+    .skip-survey-btn {
+      width: 100%;
+      padding: 11px 14px;
+      background: #f0fdfa;
+      color: var(--primary-dark);
+      border: 1.5px solid #99f6e4;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .skip-survey-btn:active {
+      background: #ccfbf1;
+    }
+
+    .survey-setup-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .compact-job-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+    }
+
+    .edit-info-btn {
+      background: #ccfbf1;
+      color: var(--primary-dark);
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* 4-Button Marker Toolbar Card */
+    .survey-toolbar-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .toolbar-stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 9px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .stats-badges-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill-teal {
+      background: #ccfbf1;
+      color: var(--primary-dark);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .stat-pill-muted {
+      background: #f1f5f9;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .stat-pill-gps {
+      background: #f8fafc;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .gps-dot-indicator {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      background: #e2e8f0;
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .mode-toggle-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mode-toggle-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* 4-Column Marker Grid */
+    .mark-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .mark-btn {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .mark-btn.active {
+      background: #f0fdfa;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .mark-icon {
+      width: 25px;
+      height: 25px;
+      border-radius: 6px;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mark-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .mark-sub {
+      font-size: 0.63rem;
+      font-weight: 600;
+      color: var(--muted);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Clean Inline Sub-Option Bar for Poles & Pick Point */
+    .sub-option-drawer {
+      margin-top: 8px;
+      padding: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .sub-option-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .sub-option-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sub-choice-btn {
+      flex: 1;
+      min-width: 92px;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .sub-choice-btn.selected {
+      background: #f0fdfa;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .dot-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ==================== CRITICAL NON-COLLAPSIBLE MAP WRAPPER ==================== */
+    #surveyMapWrapper {
+      width: 100%;
+      height: 430px;
+      min-height: 380px;
+      position: relative;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      overflow: hidden;
+      margin: 12px 0;
+      background: #0f172a;
+    }
+
+    #surveyMapWrapper.map-fullscreen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0;
+      border-radius: 0;
+      border: none;
+      z-index: 950;
+    }
+
+    #surveyMap {
+      width: 100%;
+      height: 100%;
+      min-height: 380px;
+      z-index: 1;
+    }
+
+    /* Ensure Leaflet tiles are never distorted by responsive image rules */
+    .leaflet-container img.leaflet-tile {
+      max-width: none !important;
+      max-height: none !important;
+    }
+
+    .leaflet-control-attribution {
+      font-size: 9px !important;
+      background: rgba(255, 255, 255, 0.78) !important;
+    }
+
+    /* Floating Map Overlays (Sit cleanly above #surveyMap z-index: 1) */
+    .map-active-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: calc(100% - 118px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+      pointer-events: none;
+    }
+
+    .map-fs-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.24);
+    }
+
+    .map-float-controls {
+      position: absolute;
+      right: 10px;
+      bottom: 22px;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 7px;
+    }
+
+    #surveyMapWrapper.map-fullscreen .map-float-controls {
+      bottom: 84px;
+    }
+
+    .map-ctrl-btn {
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.24);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .map-ctrl-btn:disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    /* Compact Quick-Switcher Shown at Bottom of Fullscreen Map */
+    .fs-quick-bar {
+      display: none;
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 12px;
+      z-index: 26;
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.28);
+    }
+
+    #surveyMapWrapper.map-fullscreen .fs-quick-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .fs-mini-tool {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 7px;
+      padding: 7px 3px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fs-mini-tool.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Map Loading Overlay Fallback */
+    .map-loading-mask {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.82);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-align: center;
+      padding: 16px;
+    }
+
+    /* ==================== CUSTOM MAP PINS & SPAN BADGES ==================== */
+    .live-gps-marker {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .live-gps-ring {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(37, 99, 235, 0.34);
+      animation: gpsPulse 2s infinite ease-out;
+    }
+
+    .live-gps-center {
+      position: relative;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    @keyframes gpsPulse {
+      0% { transform: scale(0.5); opacity: 0.95; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+
+    .survey-pin-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translate(-50%, -100%);
+      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.55));
+      user-select: none;
+    }
+
+    .survey-pin-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      border: 2px solid #ffffff;
+      white-space: nowrap;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .survey-pin-stem {
+      width: 2.5px;
+      height: 6px;
+      background: #ffffff;
+    }
+
+    .survey-pin-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1.5px solid var(--text);
+      margin-top: -1px;
+    }
+
+    .midpoint-badge {
+      display: inline-block;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--primary-dark);
+      border: 1.5px solid var(--primary);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.35);
+      pointer-events: none;
+    }
+
+    .midpoint-badge.long-span {
+      background: #fef2f2;
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    /* ==================== SURVEY SUMMARY & PLACED MARKS CARD ==================== */
+    .survey-summary-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .summary-2col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .summary-stat-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 9px 10px;
+    }
+
+    .summary-stat-lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .summary-stat-val {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .marks-collapse-toggle {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .marks-ordered-list {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-height: 190px;
+      overflow-y: auto;
+      margin-bottom: 8px;
+    }
+
+    .mark-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.82rem;
+    }
+
+    .mark-item-row:last-child {
+      border-bottom: none;
+    }
+
+    .del-mini-btn {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ==================== STEP 2 & STEP 3: MATERIALS & QUANTITIES ==================== */
+    .gps-coords-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    .gps-coords-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .gps-coords-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .gps-coords-grid input[type="text"] {
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      font-family: monospace;
+    }
+
+    .btn-gps-refresh {
+      background: #ccfbf1;
+      color: var(--primary-dark);
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .checklist {
@@ -336,541 +1007,24 @@
       margin-top: 5px;
     }
 
-    .btn {
-      width: 100%;
-      padding: 13px;
-      font-size: 1rem;
-      font-weight: 600;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      margin-top: 12px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover,
-    .btn-primary:active {
-      background: var(--primary-dark);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .btn-secondary {
-      background: #e2e8f0;
-      color: var(--text);
-    }
-
-    .btn-outline-teal {
+    .remarks-chip-btn {
       background: #f0fdfa;
       color: var(--primary-dark);
-      border: 1.5px solid #99f6e4;
-    }
-
-    .error-box {
-      background: #fef2f2;
-      color: var(--danger);
-      border: 1px solid #fecaca;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      margin-bottom: 12px;
-      display: none;
-    }
-
-    .ok-box {
-      background: #f0fdf4;
-      color: var(--ok);
-      border: 1px solid #bbf7d0;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      line-height: 1.45;
-      margin-top: 10px;
+      border: 1px solid #99f6e4;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .status-view {
       text-align: center;
       padding: 24px 8px;
-    }
-
-    /* ==================== PAGE 1: SURVEY MAP SHELL ==================== */
-    .survey-compact-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin-bottom: 10px;
-    }
-
-    .survey-map-shell {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      background: #cbd5e1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* Fullscreen Map Expansion Option for Easy One-Handed Phone Plotting */
-    .survey-map-shell.is-fullscreen {
-      position: fixed;
-      inset: 0;
-      z-index: 900;
-      border: none;
-      border-radius: 0;
-      height: 100vh;
-      height: 100dvh;
-    }
-
-    .map-top-hud {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 7px 9px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
-      z-index: 500;
-    }
-
-    .hud-dist-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .dist-badge {
-      background: #ccfbf1;
-      color: var(--primary-dark);
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 800;
-    }
-
-    .pts-badge {
-      background: #f1f5f9;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-    }
-
-    .mode-switch {
-      display: inline-flex;
-      background: #e2e8f0;
-      border-radius: 999px;
-      padding: 2px;
-    }
-
-    .mode-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .mode-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .map-canvas-area {
-      position: relative;
-      width: 100%;
-      height: 390px;
-      flex: 1;
-    }
-
-    .survey-map-shell.is-fullscreen .map-canvas-area {
-      height: auto;
-    }
-
-    #surveyMap {
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-    }
-
-    /* Floating Overlays inside Map */
-    .map-tool-banner {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      z-index: 420;
-      background: rgba(255, 255, 255, 0.95);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.73rem;
-      font-weight: 700;
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      max-width: calc(100% - 96px);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
-      pointer-events: none;
-    }
-
-    .swatch-circle {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .map-layer-btn {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      z-index: 420;
-      background: rgba(255, 255, 255, 0.95);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 9px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--text);
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
-    }
-
-    .map-gps-fallback {
-      position: absolute;
-      top: 38px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 415;
-      background: rgba(15, 23, 42, 0.85);
-      color: #f8fafc;
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 3px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-      pointer-events: none;
-    }
-
-    .map-right-tools {
-      position: absolute;
-      right: 8px;
-      bottom: 10px;
-      z-index: 425;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      align-items: flex-end;
-    }
-
-    .map-fab {
-      background: rgba(255, 255, 255, 0.96);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 0.73rem;
-      font-weight: 700;
-      color: var(--text);
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .map-fab:disabled {
-      opacity: 0.45;
-      pointer-events: none;
-    }
-
-    .gps-dot-led {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #f59e0b;
-    }
-
-    /* Bottom 4-Category Marker Toolbar */
-    .map-bottom-dock {
-      position: relative;
-      background: var(--card);
-      border-top: 1px solid var(--border);
-      padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
-      z-index: 500;
-    }
-
-    .cat-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      position: relative;
-    }
-
-    .cat-btn {
-      background: #f8fafc;
-      border: 1.5px solid var(--border);
-      border-radius: 9px;
-      padding: 6px 3px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      color: var(--text);
-      user-select: none;
-    }
-
-    .cat-btn.active {
-      background: #f0fdfa;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 1px var(--primary);
-    }
-
-    .cat-icon {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      color: #ffffff;
-      font-size: 0.74rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .cat-lbl {
-      font-size: 0.71rem;
-      font-weight: 700;
-      line-height: 1.1;
-      text-align: center;
-    }
-
-    .cat-sub {
-      font-size: 0.62rem;
-      color: var(--muted);
-      font-weight: 600;
-      max-width: 100%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Upward Sub-Option Popovers above Poles & Pick Point */
-    .sub-popover {
-      position: absolute;
-      bottom: calc(100% + 8px);
-      width: 172px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.24);
-      z-index: 560;
-    }
-
-    #polesPopover {
-      left: 20%;
-    }
-
-    #pickPopover {
-      right: 0;
-    }
-
-    .pop-title {
-      font-size: 0.66rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--muted);
-      padding: 3px 8px;
-    }
-
-    .pop-opt {
-      width: 100%;
-      background: transparent;
-      border: none;
-      border-radius: 7px;
-      padding: 8px 9px;
-      font-size: 0.83rem;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      text-align: left;
-    }
-
-    .pop-opt:hover,
-    .pop-opt:active {
-      background: #f0fdfa;
-      color: var(--primary-dark);
-    }
-
-    /* Fullscreen Done Bar */
-    .fs-done-row {
-      margin-top: 7px;
-      display: none;
-    }
-
-    .survey-map-shell.is-fullscreen .fs-done-row {
-      display: block;
-    }
-
-    /* Survey Export / Completion Card Below Map */
-    .survey-export-panel {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 12px;
-    }
-
-    .survey-stats-mini {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .mini-stat {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 8px 10px;
-    }
-
-    .mini-stat-lbl {
-      font-size: 0.72rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .mini-stat-val {
-      font-size: 0.94rem;
-      font-weight: 800;
-      color: var(--text);
-      margin-top: 2px;
-    }
-
-    /* ==================== CUSTOM LEAFLET PINS & DISTANCE LABELS ==================== */
-    .gps-pulse-wrap {
-      position: relative;
-      width: 22px;
-      height: 22px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .gps-pulse-ring {
-      position: absolute;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: rgba(37, 99, 235, 0.34);
-      animation: pulseAnim 2s infinite ease-out;
-    }
-
-    .gps-pulse-dot {
-      position: relative;
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      background: #2563eb;
-      border: 2.5px solid #ffffff;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
-    }
-
-    @keyframes pulseAnim {
-      0% { transform: scale(0.5); opacity: 0.95; }
-      100% { transform: scale(1.85); opacity: 0; }
-    }
-
-    .survey-pin {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      transform: translate(-50%, -100%);
-      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.55));
-      user-select: none;
-    }
-
-    .survey-pin-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 700;
-      border: 2px solid #ffffff;
-      white-space: nowrap;
-      max-width: 175px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .survey-pin-stem {
-      width: 2.5px;
-      height: 6px;
-      background: #ffffff;
-    }
-
-    .survey-pin-tip {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 1.5px solid var(--text);
-      margin-top: -1px;
-    }
-
-    .span-dist-pill {
-      display: inline-block;
-      transform: translate(-50%, -50%);
-      background: rgba(255, 255, 255, 0.95);
-      color: var(--primary-dark);
-      border: 1.5px solid var(--primary);
-      border-radius: 999px;
-      padding: 2px 7px;
-      font-size: 11px;
-      font-weight: 800;
-      white-space: nowrap;
-      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.32);
-      pointer-events: none;
-    }
-
-    .span-dist-pill.long-span {
-      background: #fef2f2;
-      color: var(--danger);
-      border-color: var(--danger);
     }
 
     /* ==================== MODALS & TOASTS ==================== */
@@ -882,7 +1036,7 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 1050;
+      z-index: 1100;
     }
 
     .modal-card {
@@ -916,9 +1070,9 @@
       min-height: 20px;
     }
 
-    .toast-container {
+    .toast-stack {
       position: fixed;
-      bottom: 24px;
+      bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 1200;
@@ -931,7 +1085,7 @@
       gap: 6px;
     }
 
-    .toast-item {
+    .toast-msg {
       background: rgba(15, 23, 42, 0.92);
       color: #ffffff;
       font-size: 0.8rem;
@@ -941,11 +1095,6 @@
       text-align: center;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
-
-    .leaflet-control-attribution {
-      font-size: 9px !important;
-      background: rgba(255, 255, 255, 0.78) !important;
-    }
   </style>
 </head>
 <body>
@@ -954,33 +1103,33 @@
     <h1>HC Field Survey &amp; Materials</h1>
     <div class="subtitle" id="stepIndicator">Step 1 of 3: Field Survey (Optional)</div>
 
-    <!-- Top Mode / Step Switcher Pills -->
-    <div class="nav-pills" role="tablist" aria-label="Workflow Steps">
-      <button type="button" id="pillSurvey" class="nav-pill active" onclick="switchPage('SURVEY')">
+    <!-- Top 3-Step Navigation Bar -->
+    <div class="step-nav" role="tablist" aria-label="Portal Workflow Steps">
+      <button type="button" id="tabBtnSurvey" class="step-nav-btn active" onclick="navigateToStep('SURVEY')">
         1. Survey (Optional)
       </button>
-      <button type="button" id="pillMaterials" class="nav-pill" onclick="switchPage('MATERIALS')">
+      <button type="button" id="tabBtnMaterials" class="step-nav-btn" onclick="navigateToStep('MATERIALS')">
         2. Materials
       </button>
-      <button type="button" id="pillQuantities" class="nav-pill" onclick="goToStep2()" disabled>
+      <button type="button" id="tabBtnQuantities" class="step-nav-btn" onclick="goToStep2()" disabled>
         3. Quantities
       </button>
     </div>
 
-    <!-- Shared Error Box -->
+    <!-- Global Validation / Error Banner -->
     <div id="errorBox" class="error-box"></div>
 
-    <!-- ==================== PAGE 1: HC FIELD SURVEY (OPTIONAL) ==================== -->
-    <div id="surveyPageView">
+    <!-- ==================== STEP 1: FIELD SURVEY (OPTIONAL) ==================== -->
+    <div id="stepSurveyView">
 
-      <!-- Prominent 1-Tap Skip Action Bar -->
-      <button type="button" class="skip-banner-btn" onclick="skipSurveyToMaterials()">
+      <!-- Prominent Skip Option -->
+      <button type="button" class="skip-survey-btn" onclick="navigateToStep('MATERIALS')">
         <span>Skip Survey — Go to Material Submission</span>
         <span aria-hidden="true">&rarr;</span>
       </button>
 
-      <!-- Setup Card (Collapsible once Map is opened) -->
-      <div id="surveySetupFields">
+      <!-- Survey Setup Card (Collapses into compact bar once map opens) -->
+      <div id="surveySetupCard" class="survey-setup-card">
         <div class="field">
           <label for="surveyClientName">Client Name <span class="req">*</span></label>
           <input
@@ -988,12 +1137,12 @@
             id="surveyClientName"
             placeholder="Enter client full name"
             autocomplete="off"
-            oninput="syncClientNameFromSurvey(this.value)"
+            oninput="syncClientFromSurvey(this.value)"
           >
         </div>
 
-        <div class="field">
-          <label for="surveyWorkOrder">Work Order</label>
+        <div class="field" style="margin-bottom: 10px;">
+          <label for="surveyWorkOrder">Work Order <span class="req">*</span></label>
           <input
             type="text"
             id="surveyWorkOrder"
@@ -1005,175 +1154,191 @@
           <div id="surveyWoHint" class="wo-hint">Starts with RITM (11 chars) or MTNFTT (15 chars)</div>
         </div>
 
-        <button type="button" id="openSurveyMapBtn" class="btn btn-primary" style="margin-top: 4px;" onclick="openSurveyMapWorkspace()">
-          Open Survey Map
+        <button type="button" id="startSurveyBtn" class="btn btn-primary" style="margin-top: 6px;" onclick="unlockSurveyMap()">
+          Start Field Survey — Open Map
         </button>
       </div>
 
-      <!-- Compact Collapsible Job Header (Visible once Map is open) -->
-      <div id="surveyCompactHeader" class="survey-compact-bar hidden">
+      <!-- Compact Header Bar (Shown once #surveyWorkspace is unlocked) -->
+      <div id="surveyCompactBar" class="compact-job-bar hidden">
         <div style="min-width: 0; flex: 1;">
-          <div id="compactClientText" style="font-weight: 700; font-size: 0.92rem; color: var(--primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Client Name</div>
-          <div id="compactWoText" style="font-size: 0.75rem; color: var(--muted); font-weight: 600;">Work Order not set</div>
+          <div id="compactClientLabel" style="font-weight: 700; font-size: 0.94rem; color: var(--primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Client Name</div>
+          <div id="compactWoLabel" style="font-size: 0.76rem; color: var(--muted); font-weight: 600;">MTNFTT...</div>
         </div>
-        <button type="button" class="chip-mini-btn" onclick="toggleSurveySetupExpand()">Edit Info</button>
+        <button type="button" class="edit-info-btn" onclick="toggleSurveyInfoEditor()">Edit Info</button>
       </div>
 
-      <!-- Interactive Satellite Map + Export Panel -->
-      <div id="surveyMapSection" class="hidden">
+      <!-- Active Survey Workspace: Toolbar -> Explicit Map Wrapper -> Summary Card -->
+      <div id="surveyWorkspace" class="hidden">
 
-        <div id="surveyMapShell" class="survey-map-shell">
-          <!-- Map Top HUD -->
-          <div class="map-top-hud">
-            <div class="hud-dist-group">
-              <span id="surveyTotalDistBadge" class="dist-badge">Total: 0.0 m</span>
-              <span id="surveyPointCountBadge" class="pts-badge">0 marks</span>
+        <!-- 1. 4-Button Marker Toolbar Card -->
+        <div class="survey-toolbar-card">
+          <div class="toolbar-stats-row">
+            <div class="stats-badges-left">
+              <span id="toolbarTotalBadge" class="stat-pill-teal">Total: 0.0 m</span>
+              <span id="toolbarMarksBadge" class="stat-pill-muted">0 marks</span>
+              <span class="stat-pill-gps">
+                <span id="gpsStatusDot" class="gps-dot-indicator"></span>
+                <span id="gpsAccuracyBadge">GPS pending</span>
+              </span>
             </div>
 
-            <div class="mode-switch" role="group" aria-label="Pin Placement Mode">
-              <button type="button" id="surveyModeTap" class="mode-btn active" onclick="setSurveyPlacementMode('TAP')">Tap Map</button>
-              <button type="button" id="surveyModeGps" class="mode-btn" onclick="setSurveyPlacementMode('GPS')">At My GPS</button>
+            <div class="mode-toggle" role="group" aria-label="Pin Placement Mode">
+              <button type="button" id="modeTapBtn" class="mode-toggle-btn active" onclick="setPlacementMode('TAP')">Tap Map</button>
+              <button type="button" id="modeGpsBtn" class="mode-toggle-btn" onclick="setPlacementMode('GPS')">At My GPS</button>
             </div>
           </div>
 
-          <!-- Leaflet Satellite Canvas -->
-          <div class="map-canvas-area">
-            <div id="surveyMap"></div>
-
-            <!-- Active Marker Indicator -->
-            <div class="map-tool-banner">
-              <span id="surveyToolSwatch" class="swatch-circle" style="background: #0f766e;"></span>
-              <span id="surveyToolPrompt">Client Home — Tap map</span>
-            </div>
-
-            <!-- Imagery Layer Switcher -->
-            <button type="button" id="surveyLayerBtn" class="map-layer-btn" onclick="cycleSatelliteLayer()">
-              Hybrid
+          <!-- 4 Main Mark Categories -->
+          <div class="mark-grid-4">
+            <!-- 1. Client Home -->
+            <button type="button" id="btnMarkHome" class="mark-btn active" onclick="handleMainMarkClick('CLIENT_HOME')">
+              <span class="mark-icon" style="background: #0f766e;">H</span>
+              <span class="mark-title">Client Home</span>
+              <span id="subLabelHome" class="mark-sub">Client Name</span>
             </button>
 
-            <!-- GPS Fallback Notice -->
-            <div id="surveyGpsFallback" class="map-gps-fallback hidden">
-              GPS unavailable — Kampala view (tap map to plot)
-            </div>
+            <!-- 2. Poles ▾ -->
+            <button type="button" id="btnMarkPoles" class="mark-btn" onclick="toggleSubDrawer('POLES')">
+              <span class="mark-icon" style="background: #d97706;">P</span>
+              <span class="mark-title">Poles &#9662;</span>
+              <span id="subLabelPoles" class="mark-sub">Existing / New</span>
+            </button>
 
-            <!-- Right-Side Floating Utility Buttons -->
-            <div class="map-right-tools">
-              <button type="button" id="expandMapBtn" class="map-fab" onclick="toggleMapFullscreen()">
-                Expand Map
+            <!-- 3. Manhole -->
+            <button type="button" id="btnMarkManhole" class="mark-btn" onclick="handleMainMarkClick('MANHOLE')">
+              <span class="mark-icon" style="background: #7c3aed;">M</span>
+              <span class="mark-title">Manhole</span>
+              <span class="mark-sub">Auto #</span>
+            </button>
+
+            <!-- 4. Pick Point ▾ -->
+            <button type="button" id="btnMarkPick" class="mark-btn" onclick="toggleSubDrawer('PICK')">
+              <span class="mark-icon" style="background: #2563eb;">PP</span>
+              <span class="mark-title">Pick Point &#9662;</span>
+              <span id="subLabelPick" class="mark-sub">FAT / Sub / JB</span>
+            </button>
+          </div>
+
+          <!-- Inline Sub-Option Selector for Poles -->
+          <div id="polesSubDrawer" class="sub-option-drawer hidden">
+            <div class="sub-option-header">
+              <span>Select Pole Type</span>
+              <button type="button" style="border:none;background:none;color:var(--muted);font-weight:700;cursor:pointer;" onclick="closeSubDrawers()">&#10005;</button>
+            </div>
+            <div class="sub-option-row">
+              <button type="button" id="subBtnExistingPole" class="sub-choice-btn" onclick="selectSubOption('EXISTING_POLE')">
+                <span class="dot-swatch" style="background: #d97706;"></span>
+                <span>Existing Pole</span>
               </button>
-              <button type="button" class="map-fab" onclick="lockTechnicianGps(true)">
-                <span id="surveyGpsLed" class="gps-dot-led"></span>
-                <span id="surveyGpsAccText">My GPS</span>
-              </button>
-              <button type="button" id="surveyUndoBtn" class="map-fab" onclick="undoLastSurveyMark()" disabled>
-                Undo Last
-              </button>
-              <button type="button" id="surveyClearBtn" class="map-fab" onclick="openClearSurveyModal()" disabled>
-                Clear
+              <button type="button" id="subBtnNewPole" class="sub-choice-btn" onclick="selectSubOption('NEW_POLE')">
+                <span class="dot-swatch" style="background: #ea580c;"></span>
+                <span>New Pole</span>
               </button>
             </div>
           </div>
 
-          <!-- Bottom 4-Category Marker Toolbar -->
-          <div class="map-bottom-dock">
-            <div class="cat-grid-4">
-
-              <!-- Upward Popover: Poles -->
-              <div id="polesPopover" class="sub-popover hidden">
-                <div class="pop-title">Select Pole Type</div>
-                <button type="button" class="pop-opt" onclick="chooseSurveySubTool('EXISTING_POLE')">
-                  <span class="swatch-circle" style="background: #d97706;"></span>
-                  <span>Existing Pole</span>
-                </button>
-                <button type="button" class="pop-opt" onclick="chooseSurveySubTool('NEW_POLE')">
-                  <span class="swatch-circle" style="background: #ea580c;"></span>
-                  <span>New Pole</span>
-                </button>
-              </div>
-
-              <!-- Upward Popover: Pick Point -->
-              <div id="pickPopover" class="sub-popover hidden">
-                <div class="pop-title">Select Pick Point</div>
-                <button type="button" class="pop-opt" onclick="chooseSurveySubTool('FAT')">
-                  <span class="swatch-circle" style="background: #2563eb;"></span>
-                  <span>FAT</span>
-                </button>
-                <button type="button" class="pop-opt" onclick="chooseSurveySubTool('SUB_BOX')">
-                  <span class="swatch-circle" style="background: #0891b2;"></span>
-                  <span>Sub-box</span>
-                </button>
-                <button type="button" class="pop-opt" onclick="chooseSurveySubTool('JB')">
-                  <span class="swatch-circle" style="background: #4f46e5;"></span>
-                  <span>JB</span>
-                </button>
-              </div>
-
-              <!-- 1. Client Home -->
-              <button type="button" id="catHomeBtn" class="cat-btn active" onclick="selectSurveyMainTool('CLIENT_HOME')">
-                <span class="cat-icon" style="background: #0f766e;">H</span>
-                <span class="cat-lbl">Client Home</span>
-                <span id="catHomeSub" class="cat-sub">Client Name</span>
-              </button>
-
-              <!-- 2. Poles ▾ -->
-              <button type="button" id="catPolesBtn" class="cat-btn" onclick="toggleSurveyPopover('polesPopover', event)">
-                <span class="cat-icon" style="background: #d97706;">P</span>
-                <span class="cat-lbl">Poles &#9662;</span>
-                <span id="catPolesSub" class="cat-sub">Existing / New</span>
-              </button>
-
-              <!-- 3. Manhole -->
-              <button type="button" id="catManholeBtn" class="cat-btn" onclick="selectSurveyMainTool('MANHOLE')">
-                <span class="cat-icon" style="background: #7c3aed;">M</span>
-                <span class="cat-lbl">Manhole</span>
-                <span class="cat-sub">Auto #</span>
-              </button>
-
-              <!-- 4. Pick Point ▾ -->
-              <button type="button" id="catPickBtn" class="cat-btn" onclick="toggleSurveyPopover('pickPopover', event)">
-                <span class="cat-icon" style="background: #2563eb;">PP</span>
-                <span class="cat-lbl">Pick Point &#9662;</span>
-                <span id="catPickSub" class="cat-sub">FAT / Sub / JB</span>
-              </button>
+          <!-- Inline Sub-Option Selector for Pick Point -->
+          <div id="pickSubDrawer" class="sub-option-drawer hidden">
+            <div class="sub-option-header">
+              <span>Select Pick Point Type</span>
+              <button type="button" style="border:none;background:none;color:var(--muted);font-weight:700;cursor:pointer;" onclick="closeSubDrawers()">&#10005;</button>
             </div>
-
-            <!-- Fullscreen Exit / Done Button -->
-            <div class="fs-done-row">
-              <button type="button" class="btn btn-primary" style="margin-top: 6px; padding: 10px;" onclick="toggleMapFullscreen()">
-                Done Plotting — View KML &amp; Next Step
+            <div class="sub-option-row">
+              <button type="button" id="subBtnFat" class="sub-choice-btn" onclick="selectSubOption('FAT')">
+                <span class="dot-swatch" style="background: #2563eb;"></span>
+                <span>FAT</span>
+              </button>
+              <button type="button" id="subBtnSubBox" class="sub-choice-btn" onclick="selectSubOption('SUB_BOX')">
+                <span class="dot-swatch" style="background: #0891b2;"></span>
+                <span>Sub-box</span>
+              </button>
+              <button type="button" id="subBtnJb" class="sub-choice-btn" onclick="selectSubOption('JB')">
+                <span class="dot-swatch" style="background: #4f46e5;"></span>
+                <span>JB</span>
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Survey Completion / KML Export & Proceed Panel -->
-        <div class="survey-export-panel">
-          <div class="survey-stats-mini">
-            <div class="mini-stat">
-              <div class="mini-stat-lbl">Total Route Distance</div>
-              <div id="panelTotalDist" class="mini-stat-val" style="color: var(--primary);">0.0 m</div>
+        <!-- 2. EXPLICIT NON-COLLAPSIBLE SATELLITE MAP WRAPPER (Directly between Toolbar & Summary) -->
+        <div id="surveyMapWrapper">
+          <div id="surveyMap"></div>
+
+          <!-- Loading Mask while Leaflet / Fallback CDN initializes -->
+          <div id="mapInitMask" class="map-loading-mask hidden">
+            <span id="mapInitText">Loading satellite map...</span>
+          </div>
+
+          <!-- Top-Left Active Tool Indicator -->
+          <div class="map-active-pill">
+            <span id="mapActiveSwatch" class="dot-swatch" style="background: #0f766e;"></span>
+            <span id="mapActiveLabel">Client Home — Tap map</span>
+          </div>
+
+          <!-- Top-Right Fullscreen Expand / Exit Button -->
+          <button type="button" id="fullscreenMapBtn" class="map-fs-btn" onclick="toggleSurveyFullscreen()">
+            &#9974; Expand
+          </button>
+
+          <!-- Bottom-Right Floating Map Controls -->
+          <div class="map-float-controls">
+            <button type="button" id="satelliteToggleBtn" class="map-ctrl-btn" onclick="toggleSatelliteProvider()">
+              Satellite: Google
+            </button>
+            <button type="button" class="map-ctrl-btn" onclick="requestHighAccuracyGps(true)">
+              &#127919; My GPS
+            </button>
+            <button type="button" id="mapUndoBtn" class="map-ctrl-btn" onclick="undoLastMark()" disabled>
+              &#8617; Undo
+            </button>
+          </div>
+
+          <!-- Compact Quick-Tool Switcher Visible When Map is Fullscreen -->
+          <div class="fs-quick-bar">
+            <button type="button" id="fsBtnHome" class="fs-mini-tool active" onclick="handleMainMarkClick('CLIENT_HOME')">Home</button>
+            <button type="button" id="fsBtnEP" class="fs-mini-tool" onclick="selectSubOption('EXISTING_POLE')">Ex. Pole</button>
+            <button type="button" id="fsBtnNP" class="fs-mini-tool" onclick="selectSubOption('NEW_POLE')">New Pole</button>
+            <button type="button" id="fsBtnMH" class="fs-mini-tool" onclick="handleMainMarkClick('MANHOLE')">Manhole</button>
+            <button type="button" id="fsBtnPick" class="fs-mini-tool" onclick="cyclePickPointInFullscreen()">FAT/Sub/JB</button>
+          </div>
+        </div>
+
+        <!-- 3. Total Route Distance Summary, Ordered Marks List & Clean KML Export Card -->
+        <div class="survey-summary-card">
+          <div class="summary-2col">
+            <div class="summary-stat-box">
+              <div class="summary-stat-lbl">Total Route Distance</div>
+              <div id="summaryTotalDist" class="summary-stat-val" style="color: var(--primary);">0.0 m</div>
             </div>
-            <div class="mini-stat">
-              <div class="mini-stat-lbl">Poles / Pick Point</div>
-              <div id="panelBreakdown" class="mini-stat-val">0 NP · 0 EP</div>
+            <div class="summary-stat-box">
+              <div class="summary-stat-lbl">Poles / Pick Point</div>
+              <div id="summaryCountsVal" class="summary-stat-val">0 NP &middot; 0 EP</div>
             </div>
           </div>
 
-          <!-- 1-Tap Clean KML Download Button -->
-          <button type="button" id="downloadKmlBtn" class="btn btn-outline-teal" style="margin-top: 4px;" onclick="downloadSurveyKml()">
+          <!-- Collapsible Compact Ordered List of Placed Marks -->
+          <button type="button" class="marks-collapse-toggle" onclick="togglePlacedMarksList()">
+            <span id="placedMarksToggleLabel">Placed Marks (0)</span>
+            <span id="placedMarksChevron">&#9662;</span>
+          </button>
+          <div id="placedMarksList" class="marks-ordered-list hidden"></div>
+
+          <!-- Clean 1-Tap KML Download Button -->
+          <button type="button" id="downloadKmlBtn" class="btn btn-outline-teal" style="margin-top: 6px;" onclick="downloadSurveyKml()">
             Download Client.kml
           </button>
 
-          <!-- Conditional Native File-Only Share Button (Shown ONLY if browser supports sharing .kml files) -->
-          <button type="button" id="nativeShareKmlBtn" class="btn btn-secondary hidden" onclick="shareSurveyKmlNatively()">
-            Share KML File
+          <!-- Conditional File-Only Native Share Button (Shown ONLY if navigator.canShare({ files }) supports .kml) -->
+          <button type="button" id="shareFileBtn" class="btn btn-secondary hidden" onclick="shareKmlFileOnly()">
+            Share File...
           </button>
 
-          <!-- Green Confirmation Banner for Android Chrome -->
-          <div id="kmlConfirmBanner" class="ok-box hidden"></div>
+          <!-- Green Download Tip Banner -->
+          <div id="kmlDownloadTip" class="ok-tip-box hidden"></div>
 
-          <!-- Primary Handoff CTA to Materials View -->
-          <button type="button" class="btn btn-primary" onclick="proceedFromSurveyToMaterials()">
+          <!-- Handoff to Step 2 Materials -->
+          <button type="button" class="btn btn-primary" onclick="proceedToMaterialsStep()">
             Proceed to Material Submission &rarr;
           </button>
         </div>
@@ -1181,24 +1346,15 @@
       </div>
     </div>
 
-    <!-- ==================== PAGE 2: MATERIALS STEP 1 (EXACT PORTAL) ==================== -->
-    <div id="materialsWrapper" class="hidden">
-
-      <!-- Carried-Over Survey / GPS Reference Chip -->
-      <div id="materialsCarryChip" class="survey-carry-chip">
-        <span id="materialsCarryText">Acquiring GPS location...</span>
-        <div style="display: flex; gap: 6px;">
-          <button type="button" class="chip-mini-btn" onclick="lockTechnicianGps(false)">Refresh GPS</button>
-          <button type="button" class="chip-mini-btn" onclick="switchPage('SURVEY')">&larr; Back to Survey</button>
-        </div>
-      </div>
+    <!-- ==================== STEP 2 & STEP 3: MATERIALS PORTAL ==================== -->
+    <div id="materialsPortalWrapper" class="hidden">
 
       <div id="loadingView">Loading materials list...</div>
-      <button type="button" id="retryCatalogBtn" class="btn btn-secondary hidden" onclick="loadMaterialsCatalog()">
+      <button type="button" id="retryCatalogBtn" class="btn btn-secondary hidden" onclick="fetchMaterialsCatalog()">
         Retry Loading Materials List
       </button>
 
-      <!-- EXACT STEP 1 FIELDS & IDS -->
+      <!-- STEP 2: JOB DETAILS & MATERIAL SELECTION -->
       <div id="step1View" class="hidden">
         <div class="field">
           <label for="jobDate">Installation Date</label>
@@ -1211,7 +1367,7 @@
             type="text"
             id="clientName"
             placeholder="Enter client full name"
-            oninput="syncClientNameFromMaterials(this.value)"
+            oninput="syncClientFromMaterials(this.value)"
             required
           >
         </div>
@@ -1227,6 +1383,27 @@
             required
           >
           <div id="woHint" class="wo-hint">Starts with RITM or MTNFTT</div>
+        </div>
+
+        <!-- Captured Coordinates Card (Auto-filled from Survey Client Home pin or Phone GPS) -->
+        <div class="gps-coords-card">
+          <div class="gps-coords-top">
+            <div>
+              <span style="font-size: 0.85rem; font-weight: 700;">Captured GPS Coordinates</span>
+              <div id="matGpsStatusText" style="font-size: 0.74rem; color: var(--muted);">Acquiring phone GPS...</div>
+            </div>
+            <button type="button" class="btn-gps-refresh" onclick="refreshMaterialsGps()">Refresh GPS</button>
+          </div>
+          <div class="gps-coords-grid">
+            <div>
+              <label for="latitude" style="font-size: 0.75rem; color: var(--muted); margin-bottom: 3px;">Latitude</label>
+              <input type="text" id="latitude" placeholder="0.347600" inputmode="decimal">
+            </div>
+            <div>
+              <label for="longitude" style="font-size: 0.75rem; color: var(--muted); margin-bottom: 3px;">Longitude</label>
+              <input type="text" id="longitude" placeholder="32.582500" inputmode="decimal">
+            </div>
+          </div>
         </div>
 
         <div class="field">
@@ -1264,21 +1441,30 @@
         <div id="checklistContainer" class="checklist"></div>
 
         <button type="button" class="btn btn-primary" onclick="goToStep2()">Okay — Enter Quantities</button>
-        <button type="button" class="btn btn-secondary" onclick="switchPage('SURVEY')">&larr; Back to Survey</button>
+        <button type="button" class="btn btn-secondary" onclick="navigateToStep('SURVEY')">&larr; Back to Survey</button>
       </div>
 
-      <!-- ==================== PAGE 3: MATERIALS STEP 2 QUANTITIES (EXACT PORTAL) ==================== -->
+      <!-- STEP 3: QUANTITIES, BARCODE SCANNER & SUBMIT -->
       <div id="step2View" class="hidden">
         <div id="quantitiesContainer"></div>
 
         <div class="field" style="margin-top: 16px;">
           <label for="remarks">Remarks (Optional)</label>
+          <button
+            type="button"
+            id="insertSurveyRemarksChip"
+            class="remarks-chip-btn hidden"
+            onclick="appendSurveySummaryToRemarks()"
+          >
+            + Insert Survey Route Summary
+          </button>
           <textarea id="remarks" rows="3" placeholder="Add any installation notes..."></textarea>
         </div>
 
         <button type="button" id="submitBtn" class="btn btn-primary" onclick="handleSubmit()">Submit Report</button>
         <button type="button" id="backBtn" class="btn btn-secondary" onclick="goToStep1()">Back to Material Selection</button>
       </div>
+
     </div>
 
     <!-- ==================== SUBMISSION SUCCESS VIEW ==================== -->
@@ -1289,7 +1475,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: BARCODE SCANNER ==================== -->
+  <!-- ==================== BARCODE SCANNER MODAL ==================== -->
   <div id="scannerModal" class="modal-overlay hidden">
     <div class="modal-card">
       <p class="modal-title">Scan Router SN (3rd Barcode)</p>
@@ -1301,95 +1487,91 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: MOVE EXISTING CLIENT HOME MARKER ==================== -->
+  <!-- ==================== MOVE CLIENT HOME CONFIRMATION MODAL ==================== -->
   <div id="moveHomeModal" class="modal-overlay hidden">
     <div class="modal-card">
-      <p class="modal-title">Move Client Home Marker?</p>
+      <p class="modal-title">Move Client Home Pin?</p>
       <p style="font-size: 0.9rem; color: var(--muted); margin: 6px 0 14px; line-height: 1.45;">
-        Client Home (<strong id="moveHomeNameLabel"></strong>) is already placed on the map. Move it to this new location?
+        Client Home (<strong id="moveHomeClientSpan"></strong>) is already placed on the map. Move it to this new spot?
       </p>
-      <button type="button" class="btn btn-primary" onclick="confirmMoveClientHome()">Move Client Home Here</button>
-      <button type="button" class="btn btn-secondary" onclick="closeCustomModal('moveHomeModal')">Cancel</button>
+      <button type="button" class="btn btn-primary" onclick="confirmMoveClientHomePin()">Move Client Home Here</button>
+      <button type="button" class="btn btn-secondary" onclick="document.getElementById('moveHomeModal').classList.add('hidden')">Cancel</button>
     </div>
   </div>
 
-  <!-- ==================== MODAL: CLEAR SURVEY MARKS CONFIRMATION ==================== -->
-  <div id="clearSurveyModal" class="modal-overlay hidden">
-    <div class="modal-card">
-      <p class="modal-title">Clear All Survey Marks?</p>
-      <p style="font-size: 0.9rem; color: var(--muted); margin: 6px 0 14px; line-height: 1.45;">
-        This removes all plotted pins and route lines from the current survey map. Client Name and Work Order will be kept.
-      </p>
-      <button type="button" class="btn btn-primary" style="background: var(--danger);" onclick="confirmClearAllSurveyMarks()">Yes — Clear Map Marks</button>
-      <button type="button" class="btn btn-secondary" onclick="closeCustomModal('clearSurveyModal')">Cancel</button>
-    </div>
-  </div>
+  <!-- Toast Notification Container -->
+  <div id="toastStack" class="toast-stack"></div>
 
-  <!-- Toast Container -->
-  <div id="toastContainer" class="toast-container"></div>
-
-  <!-- ==================== UNIFIED APPLICATION LOGIC ==================== -->
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
   <script>
-    // GOOGLE APPS SCRIPT "/exec" WEB APP URL
+    // EXACT GOOGLE APPS SCRIPT "/exec" WEB APP URL
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwdxzZQjrtCcq-3mat6eu27N2G1a5z2Bfd9rIkEoNuE7VW_B4DXrr4-yXlVe6auCUmBdg/exec?action=materials';
 
-    /* ---------- Materials State ---------- */
+    /* ---------- Materials Portal State ---------- */
     let catalog = { materials: [], technicians: [], locations: [] };
     let catalogLoaded = false;
     const selectedIds = new Set();
     const quantities = {};
     let routerSerial = '';
     let html5QrScanner = null;
-    let currentActivePage = 'SURVEY'; // 'SURVEY' | 'MATERIALS' | 'QUANTITIES' | 'SUCCESS'
+    let activeStepName = 'SURVEY'; // 'SURVEY' | 'MATERIALS' | 'QUANTITIES' | 'SUCCESS'
 
     /* ---------- Survey Map & GPS State ---------- */
-    const KAMPALA_DEFAULT = { lat: 0.3476, lng: 32.5825, zoom: 18 };
-    const MARK_CONFIG = {
+    const KAMPALA_CENTER = { lat: 0.3476, lng: 32.5825, initialZoom: 16 };
+
+    const MARK_DEFS = {
       CLIENT_HOME: {
         key: 'CLIENT_HOME',
-        baseLabel: 'Client Home',
+        categoryLabel: 'Client Home',
+        prefix: 'HOME',
         color: '#0f766e',
         kmlColor: 'ff6e760f',
         kmlIcon: 'http://maps.google.com/mapfiles/kml/shapes/homegardenbusiness.png'
       },
       EXISTING_POLE: {
         key: 'EXISTING_POLE',
-        baseLabel: 'Existing Pole',
+        categoryLabel: 'Existing Pole',
+        prefix: 'EP',
         color: '#d97706',
         kmlColor: 'ff0677d9',
         kmlIcon: 'http://maps.google.com/mapfiles/kml/paddle/ylw-blank.png'
       },
       NEW_POLE: {
         key: 'NEW_POLE',
-        baseLabel: 'New Pole',
+        categoryLabel: 'New Pole',
+        prefix: 'NP',
         color: '#ea580c',
         kmlColor: 'ff0c58ea',
         kmlIcon: 'http://maps.google.com/mapfiles/kml/paddle/red-circle.png'
       },
       MANHOLE: {
         key: 'MANHOLE',
-        baseLabel: 'Manhole',
+        categoryLabel: 'Manhole',
+        prefix: 'MH',
         color: '#7c3aed',
         kmlColor: 'ffed3a7c',
         kmlIcon: 'http://maps.google.com/mapfiles/kml/paddle/purple-square.png'
       },
       FAT: {
         key: 'FAT',
-        baseLabel: 'FAT',
+        categoryLabel: 'FAT',
+        prefix: 'FAT',
         color: '#2563eb',
         kmlColor: 'ffeb6325',
         kmlIcon: 'http://maps.google.com/mapfiles/kml/paddle/blu-diamond.png'
       },
       SUB_BOX: {
         key: 'SUB_BOX',
-        baseLabel: 'Sub-box',
+        categoryLabel: 'Sub-box',
+        prefix: 'Sub-box',
         color: '#0891b2',
         kmlColor: 'ffb29108',
         kmlIcon: 'http://maps.google.com/mapfiles/kml/paddle/ltblu-diamond.png'
       },
       JB: {
         key: 'JB',
-        baseLabel: 'JB',
+        categoryLabel: 'JB',
+        prefix: 'JB',
         color: '#4f46e5',
         kmlColor: 'ffe5464f',
         kmlIcon: 'http://maps.google.com/mapfiles/kml/paddle/blu-square.png'
@@ -1397,28 +1579,34 @@
     };
 
     const surveyState = {
-      mapOpened: false,
-      isFullscreen: false,
+      unlocked: false,
+      fullscreen: false,
+      marksListExpanded: false,
       placementMode: 'TAP', // 'TAP' | 'GPS'
-      activeTool: 'CLIENT_HOME',
-      layerIndex: 0, // 0: Google Hybrid, 1: Pure Google Sat, 2: Esri Sat
+      activeMarkType: 'CLIENT_HOME',
+      lastPoleSub: 'EXISTING_POLE',
+      lastPickSub: 'FAT',
+      provider: 'GOOGLE', // 'GOOGLE' | 'ESRI'
       liveGps: null, // { lat, lng, accuracy }
       gpsWatchId: null,
-      hasInitialGpsZoom: false,
-      pendingHomeMove: null,
-      totalDistanceMeters: 0,
+      hasZoomedToGps: false,
+      pendingHomeLatLng: null,
+      totalMeters: 0,
       marks: [] // [{ id, typeKey, label, lat, lng, marker }]
     };
 
     let surveyMap = null;
-    let tileLayers = [];
-    let routeCasingPolyline = null;
-    let routeCorePolyline = null;
-    let midpointSpanMarkers = [];
-    let liveGpsDotMarker = null;
-    let liveGpsAccuracyCircle = null;
+    let googleHybridLayer = null;
+    let esriImageryLayer = null;
+    let routeHaloLine = null;
+    let routeCoreLine = null;
+    let midpointBadges = [];
+    let liveGpsMarker = null;
+    let liveGpsCircle = null;
+    let mapResizeObserver = null;
+    let leafletFallbackPromise = null;
 
-    /* ==================== SHARED HELPERS & TWO-WAY FIELD SYNC ==================== */
+    /* ==================== SHARED HELPERS & TWO-WAY INPUT SYNC ==================== */
     function setTodayDate() {
       const now = new Date();
       const yyyy = now.getFullYear();
@@ -1440,18 +1628,14 @@
     }
 
     function showToast(text) {
-      const wrap = document.getElementById('toastContainer');
-      const item = document.createElement('div');
-      item.className = 'toast-item';
-      item.textContent = text;
-      wrap.appendChild(item);
+      const stack = document.getElementById('toastStack');
+      const el = document.createElement('div');
+      el.className = 'toast-msg';
+      el.textContent = text;
+      stack.appendChild(el);
       setTimeout(() => {
-        if (item.parentNode) item.parentNode.removeChild(item);
+        if (el.parentNode) el.parentNode.removeChild(el);
       }, 2600);
-    }
-
-    function closeCustomModal(id) {
-      document.getElementById(id).classList.add('hidden');
     }
 
     function escapeHtml(str) {
@@ -1471,24 +1655,24 @@
         .replace(/'/g, '&apos;');
     }
 
-    function getSharedClientName() {
+    function getCurrentClientName() {
       return (document.getElementById('clientName').value || document.getElementById('surveyClientName').value || '').trim();
     }
 
-    function getSharedWorkOrder() {
+    function getCurrentWorkOrder() {
       return cleanWorkOrderString(document.getElementById('workOrder').value || document.getElementById('surveyWorkOrder').value || '');
     }
 
-    function syncClientNameFromSurvey(val) {
+    function syncClientFromSurvey(val) {
       document.getElementById('clientName').value = val;
-      refreshSurveyClientLabels();
-      refreshQuantitiesPillState();
+      refreshAllSurveyLabels();
+      updateStepNavAvailability();
     }
 
-    function syncClientNameFromMaterials(val) {
+    function syncClientFromMaterials(val) {
       document.getElementById('surveyClientName').value = val;
-      refreshSurveyClientLabels();
-      refreshQuantitiesPillState();
+      refreshAllSurveyLabels();
+      updateStepNavAvailability();
     }
 
     function syncWorkOrderFromSurvey(el) {
@@ -1496,8 +1680,8 @@
       const matWo = document.getElementById('workOrder');
       matWo.value = el.value;
       handleWorkOrderInput(matWo, 'woHint', false);
-      refreshSurveyClientLabels();
-      refreshQuantitiesPillState();
+      refreshAllSurveyLabels();
+      updateStepNavAvailability();
     }
 
     function cleanWorkOrderString(raw) {
@@ -1555,8 +1739,8 @@
           sWo.value = val;
           handleWorkOrderInput(sWo, 'surveyWoHint', false);
         }
-        refreshSurveyClientLabels();
-        refreshQuantitiesPillState();
+        refreshAllSurveyLabels();
+        updateStepNavAvailability();
       }
     }
 
@@ -1564,244 +1748,240 @@
       return /^(RITM[A-Z0-9]{7}|MTNFTT[A-Z0-9]{9})$/.test(val);
     }
 
-    function isMaterialsStep1Ready() {
-      const cVal = getSharedClientName();
-      const wVal = getSharedWorkOrder();
-      const spVal = catalogLoaded ? getDropdownValue('splicerSelect', 'splicerOther') : '';
-      return Boolean(cVal && isValidWorkOrder(wVal) && spVal);
+    function isMaterialsStepReady() {
+      const cVal = getCurrentClientName();
+      const wVal = getCurrentWorkOrder();
+      const splicerVal = catalogLoaded ? getDropdownValue('splicerSelect', 'splicerOther') : '';
+      return Boolean(cVal && isValidWorkOrder(wVal) && splicerVal);
     }
 
-    function refreshQuantitiesPillState() {
-      const qPill = document.getElementById('pillQuantities');
-      qPill.disabled = !(isMaterialsStep1Ready() || currentActivePage === 'QUANTITIES');
+    function updateStepNavAvailability() {
+      const qTab = document.getElementById('tabBtnQuantities');
+      qTab.disabled = !(isMaterialsStepReady() || activeStepName === 'QUANTITIES');
     }
 
-    /* ==================== PAGE / STEP NAVIGATION ==================== */
-    function updateNavPillsUI(page) {
-      currentActivePage = page;
-      document.getElementById('pillSurvey').classList.toggle('active', page === 'SURVEY');
-      document.getElementById('pillMaterials').classList.toggle('active', page === 'MATERIALS');
-      document.getElementById('pillQuantities').classList.toggle('active', page === 'QUANTITIES');
-      refreshQuantitiesPillState();
+    /* ==================== TOP NAVIGATION & VIEW ROUTING ==================== */
+    function setStepHeaderUI(step) {
+      activeStepName = step;
+      document.getElementById('tabBtnSurvey').classList.toggle('active', step === 'SURVEY');
+      document.getElementById('tabBtnMaterials').classList.toggle('active', step === 'MATERIALS');
+      document.getElementById('tabBtnQuantities').classList.toggle('active', step === 'QUANTITIES');
+      updateStepNavAvailability();
 
-      const indicator = document.getElementById('stepIndicator');
-      if (page === 'SURVEY') {
-        indicator.textContent = 'Step 1 of 3: Field Survey (Optional)';
-      } else if (page === 'MATERIALS') {
-        indicator.textContent = 'Step 2 of 3: Job Details & Material Selection';
-      } else if (page === 'QUANTITIES') {
-        indicator.textContent = 'Step 3 of 3: Enter Quantities & Remarks';
-      } else if (page === 'SUCCESS') {
-        indicator.textContent = 'Completed';
+      const subtitle = document.getElementById('stepIndicator');
+      if (step === 'SURVEY') {
+        subtitle.textContent = 'Step 1 of 3: Field Survey (Optional)';
+      } else if (step === 'MATERIALS') {
+        subtitle.textContent = 'Step 2 of 3: Job Details & Material Selection';
+      } else if (step === 'QUANTITIES') {
+        subtitle.textContent = 'Step 3 of 3: Enter Quantities & Submit';
+      } else {
+        subtitle.textContent = 'Completed';
       }
     }
 
-    function switchPage(targetPage) {
+    function navigateToStep(step) {
       showError('');
       closeScanner();
-      closeSurveyPopovers();
 
-      if (surveyState.isFullscreen) {
-        toggleMapFullscreen(false);
+      if (surveyState.fullscreen) {
+        toggleSurveyFullscreen(false);
       }
 
       document.getElementById('successView').classList.add('hidden');
 
-      if (targetPage === 'SURVEY') {
-        document.getElementById('materialsWrapper').classList.add('hidden');
-        document.getElementById('surveyPageView').classList.remove('hidden');
-        updateNavPillsUI('SURVEY');
-
-        if (surveyState.mapOpened && surveyMap) {
-          setTimeout(() => {
-            surveyMap.invalidateSize();
-          }, 90);
+      if (step === 'SURVEY') {
+        document.getElementById('materialsPortalWrapper').classList.add('hidden');
+        document.getElementById('stepSurveyView').classList.remove('hidden');
+        setStepHeaderUI('SURVEY');
+        if (surveyState.unlocked && surveyMap) {
+          scheduleMapInvalidate();
         }
         return;
       }
 
-      if (targetPage === 'MATERIALS') {
-        document.getElementById('surveyPageView').classList.add('hidden');
-        document.getElementById('materialsWrapper').classList.remove('hidden');
+      if (step === 'MATERIALS') {
+        document.getElementById('stepSurveyView').classList.add('hidden');
+        document.getElementById('materialsPortalWrapper').classList.remove('hidden');
         document.getElementById('step2View').classList.add('hidden');
         if (catalogLoaded) {
           document.getElementById('step1View').classList.remove('hidden');
         }
-        updateCarryOverChip();
-        updateNavPillsUI('MATERIALS');
-
-        // Silently acquire GPS in background if not yet locked so coordinates are available on submit
+        syncCoordinatesIntoMaterialsInputs();
+        setStepHeaderUI('MATERIALS');
         if (!surveyState.liveGps) {
-          lockTechnicianGps(false);
+          requestHighAccuracyGps(false);
         }
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
 
-    function skipSurveyToMaterials() {
-      switchPage('MATERIALS');
+    function proceedToMaterialsStep() {
+      syncCoordinatesIntoMaterialsInputs();
+      navigateToStep('MATERIALS');
     }
 
-    function proceedFromSurveyToMaterials() {
-      const woVal = getSharedWorkOrder();
-      if (woVal && !isValidWorkOrder(woVal)) {
-        showError('Work Order must start with RITM (11 characters) or MTNFTT (15 characters), or clear it to fill in Materials.');
-        return;
+    /* ==================== CRITICAL FIX 1: DYNAMIC LEAFLET FALLBACK LOADER ==================== */
+    function ensureLeafletLoaded() {
+      if (typeof window.L !== 'undefined' && typeof window.L.map === 'function') {
+        return Promise.resolve();
       }
-      switchPage('MATERIALS');
-    }
+      if (leafletFallbackPromise) {
+        return leafletFallbackPromise;
+      }
 
-    function getEffectiveCoordinates() {
-      const homeMark = surveyState.marks.find((m) => m.typeKey === 'CLIENT_HOME');
-      if (homeMark) {
-        return {
-          lat: Number(homeMark.lat.toFixed(6)),
-          lng: Number(homeMark.lng.toFixed(6)),
-          source: 'Client Home Pin'
+      leafletFallbackPromise = new Promise((resolve, reject) => {
+        // Inject fallback CSS from cdnjs
+        const fallbackCss = document.createElement('link');
+        fallbackCss.rel = 'stylesheet';
+        fallbackCss.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
+        document.head.appendChild(fallbackCss);
+
+        // Inject fallback JS from cdnjs
+        const fallbackJs = document.createElement('script');
+        fallbackJs.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+        fallbackJs.onload = () => {
+          if (typeof window.L !== 'undefined') {
+            resolve();
+          } else {
+            reject(new Error('Leaflet failed to initialize from fallback CDN.'));
+          }
         };
-      }
-      if (surveyState.liveGps) {
-        return {
-          lat: Number(surveyState.liveGps.lat.toFixed(6)),
-          lng: Number(surveyState.liveGps.lng.toFixed(6)),
-          source: `Phone GPS (±${Math.round(surveyState.liveGps.accuracy)}m)`
+        fallbackJs.onerror = () => {
+          reject(new Error('Unable to load map library. Check mobile data connection.'));
         };
-      }
-      return { lat: '', lng: '', source: '' };
+        document.head.appendChild(fallbackJs);
+      });
+
+      return leafletFallbackPromise;
     }
 
-    function updateCarryOverChip() {
-      const textEl = document.getElementById('materialsCarryText');
-      const coords = getEffectiveCoordinates();
-      const parts = [];
-
-      if (surveyState.marks.length >= 2) {
-        parts.push(`Surveyed Route: ${surveyState.totalDistanceMeters.toFixed(1)} m (${surveyState.marks.length} marks)`);
-      } else if (surveyState.marks.length === 1) {
-        parts.push(`Survey: 1 mark plotted`);
-      }
-
-      if (coords.lat !== '' && coords.lng !== '') {
-        parts.push(`GPS Locked (${coords.lat}, ${coords.lng})`);
-      } else {
-        parts.push('GPS not locked yet');
-      }
-
-      textEl.textContent = parts.join(' • ');
-    }
-
-    /* ==================== PAGE 1: SURVEY MAP & KML LOGIC ==================== */
-    function openSurveyMapWorkspace() {
-      showError('');
-      const clientVal = getSharedClientName();
-      const woVal = getSharedWorkOrder();
-
-      if (!clientVal) {
-        showError('Please enter the Client Name before opening the survey map (or tap Skip Survey above).');
-        document.getElementById('surveyClientName').focus();
-        return;
-      }
-
-      if (woVal && !isValidWorkOrder(woVal)) {
-        showError('Work Order must start with RITM (11 chars) or MTNFTT (15 chars) using letters and numbers only.');
-        document.getElementById('surveyWorkOrder').focus();
-        return;
-      }
-
-      surveyState.mapOpened = true;
-      document.getElementById('surveySetupFields').classList.add('hidden');
-      document.getElementById('surveyCompactHeader').classList.remove('hidden');
-      document.getElementById('surveyMapSection').classList.remove('hidden');
-
-      initSurveyMapIfNeeded();
-      refreshSurveyClientLabels();
-      updateSurveyToolBanner();
-      redrawSurveyRoute();
-
+    /* ==================== CRITICAL FIX 2 & 3: POST-UNHIDE MAP INIT & RESIZE OBSERVER ==================== */
+    function scheduleMapInvalidate() {
+      if (!surveyMap) return;
+      requestAnimationFrame(() => {
+        if (surveyMap) surveyMap.invalidateSize();
+      });
       setTimeout(() => {
         if (surveyMap) surveyMap.invalidateSize();
-      }, 90);
-
-      lockTechnicianGps(surveyState.marks.length === 0);
+      }, 200);
     }
 
-    function toggleSurveySetupExpand() {
-      const setupDiv = document.getElementById('surveySetupFields');
-      const isHidden = setupDiv.classList.contains('hidden');
+    async function unlockSurveyMap() {
+      showError('');
+      const clientInput = document.getElementById('surveyClientName');
+      const woInput = document.getElementById('surveyWorkOrder');
+      const cVal = clientInput.value.trim();
+
+      handleWorkOrderInput(woInput, 'surveyWoHint', false);
+      const wVal = woInput.value;
+
+      if (!cVal) {
+        showError('Client Name is required to start the survey (or tap Skip Survey above).');
+        clientInput.focus();
+        return;
+      }
+
+      if (!isValidWorkOrder(wVal)) {
+        showError('Work Order must start with RITM (11 alphanumeric chars) or MTNFTT (15 alphanumeric chars).');
+        woInput.focus();
+        return;
+      }
+
+      // Sync to Step 2 inputs
+      document.getElementById('clientName').value = cVal;
+      const matWo = document.getElementById('workOrder');
+      matWo.value = wVal;
+      handleWorkOrderInput(matWo, 'woHint', false);
+
+      // Unhide #surveyWorkspace BEFORE initializing L.map so container dimensions are non-zero
+      surveyState.unlocked = true;
+      document.getElementById('surveySetupCard').classList.add('hidden');
+      document.getElementById('surveyCompactBar').classList.remove('hidden');
+      document.getElementById('surveyWorkspace').classList.remove('hidden');
+
+      refreshAllSurveyLabels();
+      updateActiveToolBanner();
+
+      const mask = document.getElementById('mapInitMask');
+      const maskTxt = document.getElementById('mapInitText');
+
+      try {
+        if (typeof window.L === 'undefined') {
+          mask.classList.remove('hidden');
+          maskTxt.textContent = 'Loading map library...';
+        }
+        await ensureLeafletLoaded();
+        mask.classList.add('hidden');
+
+        initSurveyMapPostUnhide();
+        scheduleMapInvalidate();
+        redrawRouteAndTotals();
+        requestHighAccuracyGps(surveyState.marks.length === 0);
+      } catch (err) {
+        mask.classList.remove('hidden');
+        maskTxt.textContent = err.message;
+        showError(err.message);
+      }
+    }
+
+    function toggleSurveyInfoEditor() {
+      const setupCard = document.getElementById('surveySetupCard');
+      const startBtn = document.getElementById('startSurveyBtn');
+      const isHidden = setupCard.classList.contains('hidden');
+
       if (isHidden) {
-        setupDiv.classList.remove('hidden');
-        document.getElementById('openSurveyMapBtn').textContent = 'Update & Hide Info';
+        setupCard.classList.remove('hidden');
+        startBtn.textContent = 'Save Info & Return to Map';
       } else {
-        if (!getSharedClientName()) {
-          showError('Client Name cannot be blank while surveying.');
+        const cVal = getCurrentClientName();
+        const wVal = getCurrentWorkOrder();
+        if (!cVal || !isValidWorkOrder(wVal)) {
+          showError('Please keep a valid Client Name and RITM/MTNFTT Work Order.');
           return;
         }
-        setupDiv.classList.add('hidden');
+        setupCard.classList.add('hidden');
       }
-      setTimeout(() => {
-        if (surveyMap) surveyMap.invalidateSize();
-      }, 80);
+      scheduleMapInvalidate();
     }
 
-    function toggleMapFullscreen(forceState) {
-      const shell = document.getElementById('surveyMapShell');
-      const btn = document.getElementById('expandMapBtn');
-      const nextState = typeof forceState === 'boolean' ? forceState : !surveyState.isFullscreen;
-
-      surveyState.isFullscreen = nextState;
-      shell.classList.toggle('is-fullscreen', nextState);
-      document.body.classList.toggle('map-fullscreen-lock', nextState);
-      btn.textContent = nextState ? 'Exit Fullscreen' : 'Expand Map';
-
-      setTimeout(() => {
-        if (surveyMap) surveyMap.invalidateSize();
-      }, 90);
-    }
-
-    function initSurveyMapIfNeeded() {
+    function initSurveyMapPostUnhide() {
       if (surveyMap) return;
 
+      const workspace = document.getElementById('surveyWorkspace');
+      if (workspace.classList.contains('hidden')) return;
+
       surveyMap = L.map('surveyMap', {
-        zoomControl: false,
+        zoomControl: true,
         maxZoom: 21,
         minZoom: 4
-      }).setView([KAMPALA_DEFAULT.lat, KAMPALA_DEFAULT.lng], KAMPALA_DEFAULT.zoom);
+      }).setView([KAMPALA_CENTER.lat, KAMPALA_CENTER.lng], KAMPALA_CENTER.initialZoom);
 
-      const googleHybrid = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+      // Primary High-Resolution Satellite Layer: Google Hybrid (rooftops + street labels)
+      googleHybridLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+        subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
         maxZoom: 21,
         maxNativeZoom: 20,
         attribution: '&copy; Google Hybrid'
-      });
+      }).addTo(surveyMap);
 
-      const googlePureSat = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
-        maxZoom: 21,
-        maxNativeZoom: 20,
-        attribution: '&copy; Google Satellite'
-      });
-
-      const esriWorldImagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      // Secondary Fallback Satellite Layer: Esri World Imagery
+      esriImageryLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 21,
         maxNativeZoom: 19,
-        attribution: '&copy; Esri Imagery'
+        attribution: '&copy; Esri World Imagery'
       });
 
-      tileLayers = [
-        { name: 'Hybrid', layer: googleHybrid },
-        { name: 'Pure Sat', layer: googlePureSat },
-        { name: 'Esri Sat', layer: esriWorldImagery }
-      ];
-
-      tileLayers[0].layer.addTo(surveyMap);
-
-      routeCasingPolyline = L.polyline([], {
+      // High-contrast route polylines (white halo + primary teal route line)
+      routeHaloLine = L.polyline([], {
         color: '#ffffff',
-        weight: 6,
+        weight: 6.5,
         opacity: 0.92,
         lineCap: 'round',
         lineJoin: 'round'
       }).addTo(surveyMap);
 
-      routeCorePolyline = L.polyline([], {
+      routeCoreLine = L.polyline([], {
         color: '#0f766e',
         weight: 3.5,
         opacity: 1,
@@ -1810,60 +1990,94 @@
         lineJoin: 'round'
       }).addTo(surveyMap);
 
+      // Map Click Handler for Tap Map Mode
       surveyMap.on('click', (ev) => {
-        if (closeSurveyPopovers()) return;
+        closeSubDrawers();
         if (surveyState.placementMode === 'TAP') {
-          requestSurveyPin(surveyState.activeTool, ev.latlng.lat, ev.latlng.lng);
+          attemptDropMark(surveyState.activeMarkType, ev.latlng.lat, ev.latlng.lng);
         }
       });
 
-      window.addEventListener('resize', () => {
-        if (surveyMap) surveyMap.invalidateSize();
-      });
+      // Attach ResizeObserver to #surveyMap so any container resize triggers invalidateSize()
+      const mapEl = document.getElementById('surveyMap');
+      if (typeof ResizeObserver !== 'undefined' && mapEl) {
+        mapResizeObserver = new ResizeObserver(() => {
+          if (surveyMap) {
+            surveyMap.invalidateSize();
+          }
+        });
+        mapResizeObserver.observe(mapEl);
+      }
+
+      window.addEventListener('resize', scheduleMapInvalidate);
     }
 
-    function cycleSatelliteLayer() {
-      if (!surveyMap || tileLayers.length === 0) return;
-      surveyMap.removeLayer(tileLayers[surveyState.layerIndex].layer);
-      surveyState.layerIndex = (surveyState.layerIndex + 1) % tileLayers.length;
-      const next = tileLayers[surveyState.layerIndex];
-      next.layer.addTo(surveyMap);
-      document.getElementById('surveyLayerBtn').textContent = next.name;
-      showToast(`Imagery: ${next.name}`);
+    function toggleSurveyFullscreen(forceValue) {
+      const wrapper = document.getElementById('surveyMapWrapper');
+      const btn = document.getElementById('fullscreenMapBtn');
+      const next = typeof forceValue === 'boolean' ? forceValue : !surveyState.fullscreen;
+
+      surveyState.fullscreen = next;
+      wrapper.classList.toggle('map-fullscreen', next);
+      document.body.classList.toggle('body-fs-lock', next);
+      btn.innerHTML = next ? '&#10005; Exit' : '&#9974; Expand';
+
+      scheduleMapInvalidate();
     }
 
-    function lockTechnicianGps(zoomMapToFix) {
-      const led = document.getElementById('surveyGpsLed');
-      const accTxt = document.getElementById('surveyGpsAccText');
-      const fallbackEl = document.getElementById('surveyGpsFallback');
+    function toggleSatelliteProvider() {
+      if (!surveyMap) return;
+      const btn = document.getElementById('satelliteToggleBtn');
+      if (surveyState.provider === 'GOOGLE') {
+        surveyMap.removeLayer(googleHybridLayer);
+        esriImageryLayer.addTo(surveyMap);
+        surveyState.provider = 'ESRI';
+        btn.textContent = 'Satellite: Esri';
+        showToast('Switched to Esri Satellite Imagery');
+      } else {
+        surveyMap.removeLayer(esriImageryLayer);
+        googleHybridLayer.addTo(surveyMap);
+        surveyState.provider = 'GOOGLE';
+        btn.textContent = 'Satellite: Google';
+        showToast('Switched to Google Hybrid Satellite');
+      }
+    }
+
+    /* ==================== HIGH-ACCURACY GPS LOCK & SYNC ==================== */
+    function requestHighAccuracyGps(zoomTo19) {
+      const dot = document.getElementById('gpsStatusDot');
+      const badge = document.getElementById('gpsAccuracyBadge');
+      const matStatus = document.getElementById('matGpsStatusText');
 
       if (!navigator.geolocation) {
-        if (led) led.style.background = '#b91c1c';
-        if (accTxt) accTxt.textContent = 'No GPS';
-        if (fallbackEl && surveyState.mapOpened) fallbackEl.classList.remove('hidden');
-        updateCarryOverChip();
+        if (dot) dot.style.background = '#b91c1c';
+        if (badge) badge.textContent = 'GPS unsupported';
+        if (matStatus) matStatus.textContent = 'Geolocation not supported on this browser.';
         return;
       }
 
-      if (led) led.style.background = '#f59e0b';
-      if (accTxt) accTxt.textContent = 'Locking...';
+      if (dot) dot.style.background = '#f59e0b';
+      if (badge) badge.textContent = 'Locking GPS...';
+      if (matStatus && !surveyState.liveGps) matStatus.textContent = 'Acquiring high-accuracy GPS...';
 
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          if (fallbackEl) fallbackEl.classList.add('hidden');
-          const shouldZoom = Boolean(zoomMapToFix || (!surveyState.hasInitialGpsZoom && surveyState.marks.length === 0));
-          if (surveyMap) surveyState.hasInitialGpsZoom = true;
-          applyLiveGpsPosition(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, shouldZoom);
-          startContinuousGpsWatch();
-        },
-        () => {
-          if (led) led.style.background = '#b91c1c';
-          if (accTxt) accTxt.textContent = 'My GPS';
-          if (fallbackEl && surveyState.mapOpened) fallbackEl.classList.remove('hidden');
-          if (zoomMapToFix && surveyMap && surveyState.marks.length === 0) {
-            surveyMap.setView([KAMPALA_DEFAULT.lat, KAMPALA_DEFAULT.lng], KAMPALA_DEFAULT.zoom);
+          const shouldZoom = Boolean(zoomTo19 || (!surveyState.hasZoomedToGps && surveyState.marks.length === 0));
+          if (surveyMap && shouldZoom) {
+            surveyState.hasZoomedToGps = true;
           }
-          updateCarryOverChip();
+          handleNewGpsFix(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, shouldZoom);
+          startGpsWatcher();
+        },
+        (err) => {
+          if (dot) dot.style.background = '#b91c1c';
+          if (badge) badge.textContent = 'GPS blocked';
+          if (matStatus && !surveyState.liveGps) {
+            matStatus.textContent = 'GPS unavailable (' + err.message + '). You may type coordinates or retry.';
+          }
+          if (zoomTo19) {
+            showToast('Could not lock GPS — check Location permission');
+          }
         },
         {
           enableHighAccuracy: true,
@@ -1873,13 +2087,11 @@
       );
     }
 
-    function startContinuousGpsWatch() {
+    function startGpsWatcher() {
       if (surveyState.gpsWatchId !== null || !navigator.geolocation) return;
       surveyState.gpsWatchId = navigator.geolocation.watchPosition(
         (pos) => {
-          const fb = document.getElementById('surveyGpsFallback');
-          if (fb) fb.classList.add('hidden');
-          applyLiveGpsPosition(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, false);
+          handleNewGpsFix(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, false);
         },
         () => {},
         {
@@ -1890,19 +2102,19 @@
       );
     }
 
-    function applyLiveGpsPosition(lat, lng, accuracy, zoomNow) {
+    function handleNewGpsFix(lat, lng, accuracy, zoomMapNow) {
       surveyState.liveGps = { lat, lng, accuracy };
-      const accRounded = Math.max(1, Math.round(accuracy));
-      const led = document.getElementById('surveyGpsLed');
-      const accTxt = document.getElementById('surveyGpsAccText');
+      const accMeters = Math.max(1, Math.round(accuracy));
+      const dot = document.getElementById('gpsStatusDot');
+      const badge = document.getElementById('gpsAccuracyBadge');
 
-      if (led) led.style.background = accRounded <= 15 ? '#15803d' : '#2563eb';
-      if (accTxt) accTxt.textContent = `±${accRounded}m`;
+      if (dot) dot.style.background = accMeters <= 18 ? '#15803d' : '#2563eb';
+      if (badge) badge.textContent = `GPS ±${accMeters}m`;
 
       if (surveyMap) {
         const latLng = [lat, lng];
-        if (!liveGpsAccuracyCircle) {
-          liveGpsAccuracyCircle = L.circle(latLng, {
+        if (!liveGpsCircle) {
+          liveGpsCircle = L.circle(latLng, {
             radius: accuracy,
             color: '#2563eb',
             weight: 1,
@@ -1911,162 +2123,273 @@
             interactive: false
           }).addTo(surveyMap);
         } else {
-          liveGpsAccuracyCircle.setLatLng(latLng);
-          liveGpsAccuracyCircle.setRadius(accuracy);
+          liveGpsCircle.setLatLng(latLng);
+          liveGpsCircle.setRadius(accuracy);
         }
 
-        if (!liveGpsDotMarker) {
-          const icon = L.divIcon({
+        if (!liveGpsMarker) {
+          const gpsIcon = L.divIcon({
             className: '',
-            html: '<div class="gps-pulse-wrap"><div class="gps-pulse-ring"></div><div class="gps-pulse-dot"></div></div>',
+            html: '<div class="live-gps-marker"><div class="live-gps-ring"></div><div class="live-gps-center"></div></div>',
             iconSize: [22, 22],
             iconAnchor: [11, 11]
           });
-          liveGpsDotMarker = L.marker(latLng, { icon, interactive: false, zIndexOffset: -200 }).addTo(surveyMap);
+          liveGpsMarker = L.marker(latLng, {
+            icon: gpsIcon,
+            interactive: false,
+            zIndexOffset: -200
+          }).addTo(surveyMap);
         } else {
-          liveGpsDotMarker.setLatLng(latLng);
+          liveGpsMarker.setLatLng(latLng);
         }
 
-        if (zoomNow) {
+        if (zoomMapNow) {
           surveyMap.setView(latLng, 19, { animate: true });
         }
       }
 
-      updateCarryOverChip();
+      syncCoordinatesIntoMaterialsInputs();
     }
 
-    /* ---------- Survey Toolbar & Popovers ---------- */
-    function closeSurveyPopovers() {
-      const p1 = document.getElementById('polesPopover');
-      const p2 = document.getElementById('pickPopover');
-      if (!p1 || !p2) return false;
-      const wasOpen = !p1.classList.contains('hidden') || !p2.classList.contains('hidden');
-      p1.classList.add('hidden');
-      p2.classList.add('hidden');
-      return wasOpen;
-    }
-
-    function toggleSurveyPopover(popoverId, ev) {
-      if (ev) ev.stopPropagation();
-      const target = document.getElementById(popoverId);
-      const willOpen = target.classList.contains('hidden');
-      closeSurveyPopovers();
-      if (willOpen) {
-        target.classList.remove('hidden');
+    function getBestJobCoordinates() {
+      const homeMark = surveyState.marks.find((m) => m.typeKey === 'CLIENT_HOME');
+      if (homeMark) {
+        return {
+          lat: homeMark.lat.toFixed(6),
+          lng: homeMark.lng.toFixed(6),
+          accuracy: surveyState.liveGps ? Math.round(surveyState.liveGps.accuracy) : '',
+          source: 'Survey Client Home Pin'
+        };
       }
-    }
-
-    function setSurveyPlacementMode(mode) {
-      surveyState.placementMode = mode;
-      document.getElementById('surveyModeTap').classList.toggle('active', mode === 'TAP');
-      document.getElementById('surveyModeGps').classList.toggle('active', mode === 'GPS');
-      updateSurveyToolBanner();
-      showToast(mode === 'TAP' ? 'Tap Map mode active' : 'At My GPS mode: tap a category button below to drop pin');
-    }
-
-    function selectSurveyMainTool(typeKey) {
-      closeSurveyPopovers();
-      surveyState.activeTool = typeKey;
-      updateSurveyToolBanner();
-      if (surveyState.placementMode === 'GPS') {
-        dropSurveyMarkAtGps(typeKey);
-      }
-    }
-
-    function chooseSurveySubTool(typeKey) {
-      closeSurveyPopovers();
-      surveyState.activeTool = typeKey;
-      updateSurveyToolBanner();
-      if (surveyState.placementMode === 'GPS') {
-        dropSurveyMarkAtGps(typeKey);
-      } else {
-        showToast(`${MARK_CONFIG[typeKey].baseLabel} selected — tap map`);
-      }
-    }
-
-    function updateSurveyToolBanner() {
-      const typeKey = surveyState.activeTool;
-      const cfg = MARK_CONFIG[typeKey];
-      const clientLabel = getSharedClientName() || 'Client Home';
-
-      if (typeKey === 'EXISTING_POLE' || typeKey === 'NEW_POLE') {
-        document.getElementById('catPolesSub').textContent = cfg.baseLabel;
-      }
-      if (['FAT', 'SUB_BOX', 'JB'].includes(typeKey)) {
-        document.getElementById('catPickSub').textContent = cfg.baseLabel;
-      }
-
-      document.getElementById('catHomeBtn').classList.toggle('active', typeKey === 'CLIENT_HOME');
-      document.getElementById('catPolesBtn').classList.toggle('active', typeKey === 'EXISTING_POLE' || typeKey === 'NEW_POLE');
-      document.getElementById('catManholeBtn').classList.toggle('active', typeKey === 'MANHOLE');
-      document.getElementById('catPickBtn').classList.toggle('active', ['FAT', 'SUB_BOX', 'JB'].includes(typeKey));
-
-      document.getElementById('surveyToolSwatch').style.background = cfg.color;
-      const titleTxt = typeKey === 'CLIENT_HOME' ? `${clientLabel} (Home)` : cfg.baseLabel;
-      const modeTxt = surveyState.placementMode === 'TAP' ? 'Tap map' : 'Tap button for GPS';
-      document.getElementById('surveyToolPrompt').textContent = `${titleTxt} — ${modeTxt}`;
-    }
-
-    function dropSurveyMarkAtGps(typeKey) {
-      if (!surveyMap) return;
       if (surveyState.liveGps) {
-        requestSurveyPin(typeKey, surveyState.liveGps.lat, surveyState.liveGps.lng);
-        surveyMap.panTo([surveyState.liveGps.lat, surveyState.liveGps.lng], { animate: true });
-      } else {
-        const c = surveyMap.getCenter();
-        requestSurveyPin(typeKey, c.lat, c.lng);
-        showToast('No GPS fix — dropped mark at map center');
+        return {
+          lat: surveyState.liveGps.lat.toFixed(6),
+          lng: surveyState.liveGps.lng.toFixed(6),
+          accuracy: Math.round(surveyState.liveGps.accuracy),
+          source: `Live Phone GPS (±${Math.round(surveyState.liveGps.accuracy)}m)`
+        };
+      }
+      return null;
+    }
+
+    function syncCoordinatesIntoMaterialsInputs() {
+      const best = getBestJobCoordinates();
+      const latInput = document.getElementById('latitude');
+      const lngInput = document.getElementById('longitude');
+      const statusEl = document.getElementById('matGpsStatusText');
+
+      if (!best) return;
+
+      // Always keep synced with Client Home pin if placed, or populate empty GPS fields automatically
+      const hasHomePin = surveyState.marks.some((m) => m.typeKey === 'CLIENT_HOME');
+      if (hasHomePin || (!latInput.value && !lngInput.value)) {
+        latInput.value = best.lat;
+        lngInput.value = best.lng;
+      }
+      if (statusEl) {
+        statusEl.textContent = `Source: ${best.source}`;
+        statusEl.style.color = 'var(--ok)';
       }
     }
 
-    /* ---------- Survey Markers, Dragging & Live Span Calculations ---------- */
-    function requestSurveyPin(typeKey, lat, lng) {
-      if (!getSharedClientName()) {
-        showError('Please enter Client Name before placing markers.');
-        toggleSurveySetupExpand();
+    function refreshMaterialsGps() {
+      const latInput = document.getElementById('latitude');
+      const lngInput = document.getElementById('longitude');
+      const statusEl = document.getElementById('matGpsStatusText');
+
+      if (!navigator.geolocation) {
+        statusEl.textContent = 'Geolocation is not supported on this browser.';
+        statusEl.style.color = 'var(--danger)';
         return;
       }
 
+      statusEl.textContent = 'Refreshing live phone GPS...';
+      statusEl.style.color = 'var(--muted)';
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          surveyState.liveGps = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            accuracy: pos.coords.accuracy
+          };
+          latInput.value = pos.coords.latitude.toFixed(6);
+          lngInput.value = pos.coords.longitude.toFixed(6);
+          statusEl.textContent = `Locked Phone GPS (±${Math.round(pos.coords.accuracy)}m accuracy)`;
+          statusEl.style.color = 'var(--ok)';
+        },
+        (err) => {
+          statusEl.textContent = 'GPS refresh failed: ' + err.message;
+          statusEl.style.color = 'var(--danger)';
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 0
+        }
+      );
+    }
+
+    /* ==================== SURVEY TOOLBAR, SUB-OPTIONS & PLACEMENT ==================== */
+    function setPlacementMode(mode) {
+      surveyState.placementMode = mode;
+      document.getElementById('modeTapBtn').classList.toggle('active', mode === 'TAP');
+      document.getElementById('modeGpsBtn').classList.toggle('active', mode === 'GPS');
+      updateActiveToolBanner();
+      showToast(mode === 'TAP' ? 'Tap Map mode: tap rooftop or pole on map' : 'At My GPS mode: tap a mark button to drop at your live GPS');
+    }
+
+    function closeSubDrawers() {
+      document.getElementById('polesSubDrawer').classList.add('hidden');
+      document.getElementById('pickSubDrawer').classList.add('hidden');
+    }
+
+    function toggleSubDrawer(which) {
+      const polesDrawer = document.getElementById('polesSubDrawer');
+      const pickDrawer = document.getElementById('pickSubDrawer');
+
+      if (which === 'POLES') {
+        const openNow = polesDrawer.classList.contains('hidden');
+        pickDrawer.classList.add('hidden');
+        polesDrawer.classList.toggle('hidden', !openNow);
+      } else if (which === 'PICK') {
+        const openNow = pickDrawer.classList.contains('hidden');
+        polesDrawer.classList.add('hidden');
+        pickDrawer.classList.toggle('hidden', !openNow);
+      }
+      scheduleMapInvalidate();
+    }
+
+    function handleMainMarkClick(typeKey) {
+      closeSubDrawers();
+      surveyState.activeMarkType = typeKey;
+      updateActiveToolBanner();
+
+      if (surveyState.placementMode === 'GPS') {
+        dropAtTechnicianGps(typeKey);
+      }
+    }
+
+    function selectSubOption(typeKey) {
+      if (typeKey === 'EXISTING_POLE' || typeKey === 'NEW_POLE') {
+        surveyState.lastPoleSub = typeKey;
+      }
+      if (['FAT', 'SUB_BOX', 'JB'].includes(typeKey)) {
+        surveyState.lastPickSub = typeKey;
+      }
+
+      surveyState.activeMarkType = typeKey;
+      closeSubDrawers();
+      updateActiveToolBanner();
+
+      if (surveyState.placementMode === 'GPS') {
+        dropAtTechnicianGps(typeKey);
+      } else {
+        showToast(`${MARK_DEFS[typeKey].categoryLabel} active — tap map to place`);
+      }
+    }
+
+    function cyclePickPointInFullscreen() {
+      const order = ['FAT', 'SUB_BOX', 'JB'];
+      const nextIdx = (order.indexOf(surveyState.lastPickSub) + 1) % order.length;
+      const chosen = order[surveyState.activeMarkType === surveyState.lastPickSub ? nextIdx : order.indexOf(surveyState.lastPickSub)];
+      selectSubOption(chosen);
+    }
+
+    function dropAtTechnicianGps(typeKey) {
+      if (!surveyState.liveGps) {
+        showToast('Waiting for GPS lock — stand clear outdoors and tap My GPS');
+        requestHighAccuracyGps(true);
+        return;
+      }
+      attemptDropMark(typeKey, surveyState.liveGps.lat, surveyState.liveGps.lng);
+      if (surveyMap) {
+        surveyMap.panTo([surveyState.liveGps.lat, surveyState.liveGps.lng], { animate: true });
+      }
+    }
+
+    function updateActiveToolBanner() {
+      const t = surveyState.activeMarkType;
+      const def = MARK_DEFS[t];
+      const clientLabel = getCurrentClientName() || 'Client Home';
+
+      // Main 4 buttons active states & subtitles
+      document.getElementById('btnMarkHome').classList.toggle('active', t === 'CLIENT_HOME');
+      document.getElementById('btnMarkPoles').classList.toggle('active', t === 'EXISTING_POLE' || t === 'NEW_POLE');
+      document.getElementById('btnMarkManhole').classList.toggle('active', t === 'MANHOLE');
+      document.getElementById('btnMarkPick').classList.toggle('active', ['FAT', 'SUB_BOX', 'JB'].includes(t));
+
+      document.getElementById('subLabelHome').textContent = clientLabel;
+      document.getElementById('subLabelPoles').textContent = MARK_DEFS[surveyState.lastPoleSub].categoryLabel;
+      document.getElementById('subLabelPick').textContent = MARK_DEFS[surveyState.lastPickSub].categoryLabel;
+
+      // Sub-choice button highlight
+      document.getElementById('subBtnExistingPole').classList.toggle('selected', t === 'EXISTING_POLE');
+      document.getElementById('subBtnNewPole').classList.toggle('selected', t === 'NEW_POLE');
+      document.getElementById('subBtnFat').classList.toggle('selected', t === 'FAT');
+      document.getElementById('subBtnSubBox').classList.toggle('selected', t === 'SUB_BOX');
+      document.getElementById('subBtnJb').classList.toggle('selected', t === 'JB');
+
+      // Fullscreen mini-bar sync
+      document.getElementById('fsBtnHome').classList.toggle('active', t === 'CLIENT_HOME');
+      document.getElementById('fsBtnEP').classList.toggle('active', t === 'EXISTING_POLE');
+      document.getElementById('fsBtnNP').classList.toggle('active', t === 'NEW_POLE');
+      document.getElementById('fsBtnMH').classList.toggle('active', t === 'MANHOLE');
+      const isPick = ['FAT', 'SUB_BOX', 'JB'].includes(t);
+      const fsPickEl = document.getElementById('fsBtnPick');
+      fsPickEl.classList.toggle('active', isPick);
+      fsPickEl.textContent = isPick ? def.categoryLabel : MARK_DEFS[surveyState.lastPickSub].categoryLabel;
+
+      // Floating top-left pill inside map
+      document.getElementById('mapActiveSwatch').style.background = def.color;
+      const displayTitle = t === 'CLIENT_HOME' ? `${clientLabel} (Home)` : def.categoryLabel;
+      const actionPrompt = surveyState.placementMode === 'TAP' ? 'Tap map' : 'Tap button for GPS';
+      document.getElementById('mapActiveLabel').textContent = `${displayTitle} — ${actionPrompt}`;
+    }
+
+    /* ==================== MARKER CREATION, DRAGGING, LINES & TOTALS ==================== */
+    function attemptDropMark(typeKey, lat, lng) {
       if (typeKey === 'CLIENT_HOME') {
         const existingHome = surveyState.marks.find((m) => m.typeKey === 'CLIENT_HOME');
         if (existingHome) {
-          surveyState.pendingHomeMove = { lat, lng };
-          document.getElementById('moveHomeNameLabel').textContent = getSharedClientName();
+          surveyState.pendingHomeLatLng = { lat, lng };
+          document.getElementById('moveHomeClientSpan').textContent = getCurrentClientName() || 'Client Home';
           document.getElementById('moveHomeModal').classList.remove('hidden');
           return;
         }
       }
-      addSurveyPin(typeKey, lat, lng);
+      addSurveyMark(typeKey, lat, lng);
     }
 
-    function confirmMoveClientHome() {
+    function confirmMoveClientHomePin() {
       const existingHome = surveyState.marks.find((m) => m.typeKey === 'CLIENT_HOME');
-      if (existingHome && surveyState.pendingHomeMove) {
-        existingHome.lat = surveyState.pendingHomeMove.lat;
-        existingHome.lng = surveyState.pendingHomeMove.lng;
+      if (existingHome && surveyState.pendingHomeLatLng) {
+        existingHome.lat = surveyState.pendingHomeLatLng.lat;
+        existingHome.lng = surveyState.pendingHomeLatLng.lng;
         if (existingHome.marker) {
           existingHome.marker.setLatLng([existingHome.lat, existingHome.lng]);
         }
-        refreshSurveyClientLabels();
-        redrawSurveyRoute();
+        refreshAllSurveyLabels();
+        redrawRouteAndTotals();
+        syncCoordinatesIntoMaterialsInputs();
         showToast('Moved Client Home pin');
       }
-      surveyState.pendingHomeMove = null;
-      closeCustomModal('moveHomeModal');
+      surveyState.pendingHomeLatLng = null;
+      document.getElementById('moveHomeModal').classList.add('hidden');
     }
 
-    function buildSurveyDivIcon(typeKey, labelText) {
-      const cfg = MARK_CONFIG[typeKey];
-      const homeIcon = typeKey === 'CLIENT_HOME' ? '&#127968; ' : '';
+    function createPinDivIcon(typeKey, labelText) {
+      const def = MARK_DEFS[typeKey];
+      const homeGlyph = typeKey === 'CLIENT_HOME' ? '&#127968; ' : '';
       return L.divIcon({
         className: '',
         html: `
-          <div class="survey-pin">
-            <div class="survey-pin-chip" style="background: ${cfg.color};">
-              <span>${homeIcon}${escapeHtml(labelText)}</span>
+          <div class="survey-pin-wrap">
+            <div class="survey-pin-label" style="background: ${def.color};">
+              <span>${homeGlyph}${escapeHtml(labelText)}</span>
             </div>
             <div class="survey-pin-stem"></div>
-            <div class="survey-pin-tip"></div>
+            <div class="survey-pin-dot"></div>
           </div>
         `,
         iconSize: [0, 0],
@@ -2074,25 +2397,25 @@
       });
     }
 
-    function buildSurveyPopupHtml(markObj, index) {
-      const cfg = MARK_CONFIG[markObj.typeKey];
-      let spanRow = '';
-      if (index > 0) {
-        const prev = surveyState.marks[index - 1];
-        const segM = L.latLng(prev.lat, prev.lng).distanceTo(L.latLng(markObj.lat, markObj.lng));
-        spanRow = `<div style="font-size:0.78rem;font-weight:700;color:#0f766e;margin-top:4px;">Span from #${index}: ${segM.toFixed(1)} m</div>`;
+    function createMarkPopupHtml(markObj, idx) {
+      const def = MARK_DEFS[markObj.typeKey];
+      let spanHtml = '';
+      if (idx > 0) {
+        const prev = surveyState.marks[idx - 1];
+        const dist = L.latLng(prev.lat, prev.lng).distanceTo(L.latLng(markObj.lat, markObj.lng));
+        spanHtml = `<div style="font-size:0.78rem;font-weight:700;color:#0f766e;margin-top:4px;">Span from #${idx}: ${dist.toFixed(1)} m</div>`;
       }
       return `
-        <div style="min-width:160px;" onclick="event.stopPropagation()">
+        <div style="min-width:165px;" onclick="event.stopPropagation()">
           <div style="font-weight:700;font-size:0.88rem;color:#0f172a;">${escapeHtml(markObj.label)}</div>
-          <div style="font-size:0.74rem;color:#475569;">${escapeHtml(cfg.baseLabel)} (#${index + 1})</div>
-          <div style="font-size:0.72rem;font-family:monospace;color:#475569;margin-top:2px;">
+          <div style="font-size:0.74rem;color:#475569;">${escapeHtml(def.categoryLabel)} (Mark #${idx + 1})</div>
+          <div style="font-size:0.72rem;font-family:monospace;color:#475569;margin-top:3px;">
             ${markObj.lat.toFixed(6)}, ${markObj.lng.toFixed(6)}
           </div>
-          ${spanRow}
+          ${spanHtml}
           <button
             type="button"
-            onclick="event.stopPropagation(); deleteSurveyMarkById('${markObj.id}')"
+            onclick="event.stopPropagation(); deleteMarkById('${markObj.id}')"
             style="margin-top:8px;width:100%;padding:5px 8px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;"
           >
             Delete Mark
@@ -2101,223 +2424,251 @@
       `;
     }
 
-    function addSurveyPin(typeKey, lat, lng) {
-      const id = 'sm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-      const clientVal = getSharedClientName() || 'Client Home';
-      const initLabel = typeKey === 'CLIENT_HOME' ? clientVal : MARK_CONFIG[typeKey].baseLabel;
+    function addSurveyMark(typeKey, lat, lng) {
+      if (!surveyMap) return;
+      const id = 'mk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const cName = getCurrentClientName() || 'Client Home';
+      const initialLabel = typeKey === 'CLIENT_HOME' ? cName : MARK_DEFS[typeKey].prefix;
 
-      const markObj = { id, typeKey, label: initLabel, lat, lng, marker: null };
+      const markObj = { id, typeKey, label: initialLabel, lat, lng, marker: null };
       const marker = L.marker([lat, lng], {
         draggable: true,
-        icon: buildSurveyDivIcon(typeKey, initLabel)
+        icon: createPinDivIcon(typeKey, initialLabel)
       }).addTo(surveyMap);
 
       markObj.marker = marker;
 
       marker.on('drag', (ev) => {
-        const p = ev.target.getLatLng();
-        markObj.lat = p.lat;
-        markObj.lng = p.lng;
-        redrawSurveyRoute();
+        const pos = ev.target.getLatLng();
+        markObj.lat = pos.lat;
+        markObj.lng = pos.lng;
+        redrawRouteAndTotals();
       });
 
       marker.on('dragend', (ev) => {
-        const p = ev.target.getLatLng();
-        markObj.lat = p.lat;
-        markObj.lng = p.lng;
-        refreshSurveyClientLabels();
-        redrawSurveyRoute();
+        const pos = ev.target.getLatLng();
+        markObj.lat = pos.lat;
+        markObj.lng = pos.lng;
+        refreshAllSurveyLabels();
+        redrawRouteAndTotals();
+        syncCoordinatesIntoMaterialsInputs();
       });
 
       marker.bindPopup(() => {
         const idx = surveyState.marks.findIndex((x) => x.id === markObj.id);
-        return buildSurveyPopupHtml(markObj, idx);
+        return createMarkPopupHtml(markObj, idx);
       });
 
       surveyState.marks.push(markObj);
-      refreshSurveyClientLabels();
-      redrawSurveyRoute();
-      document.getElementById('kmlConfirmBanner').classList.add('hidden');
+      refreshAllSurveyLabels();
+      redrawRouteAndTotals();
+      syncCoordinatesIntoMaterialsInputs();
+      document.getElementById('kmlDownloadTip').classList.add('hidden');
     }
 
-    function refreshSurveyClientLabels() {
-      const cName = getSharedClientName() || 'Client';
-      const wOrder = getSharedWorkOrder();
+    /**
+     * Ensures Client Home ALWAYS displays the exact Client Name, while Poles, Manholes,
+     * and Pick Points auto-number cleanly (EP-1, NP-1, MH-1, FAT-1, Sub-box-1, JB-1).
+     */
+    function refreshAllSurveyLabels() {
+      const cName = getCurrentClientName() || 'Client';
+      const wOrder = getCurrentWorkOrder() || '';
 
-      document.getElementById('compactClientText').textContent = cName;
-      document.getElementById('compactWoText').textContent = wOrder || 'Work Order optional until Materials';
-      document.getElementById('catHomeSub').textContent = cName;
+      document.getElementById('compactClientLabel').textContent = cName;
+      document.getElementById('compactWoLabel').textContent = wOrder;
+      document.getElementById('downloadKmlBtn').textContent = `Download ${getClientKmlFilename()}`;
 
-      const kmlFileName = getSurveyKmlFileName();
-      document.getElementById('downloadKmlBtn').textContent = `Download ${kmlFileName}`;
-
-      const counts = {};
-      const totals = {};
-      surveyState.marks.forEach((m) => {
-        totals[m.typeKey] = (totals[m.typeKey] || 0) + 1;
-      });
-
+      const counters = {};
       surveyState.marks.forEach((m, idx) => {
         if (m.typeKey === 'CLIENT_HOME') {
           m.label = cName;
-        } else if (['EXISTING_POLE', 'NEW_POLE', 'MANHOLE'].includes(m.typeKey)) {
-          counts[m.typeKey] = (counts[m.typeKey] || 0) + 1;
-          m.label = `${MARK_CONFIG[m.typeKey].baseLabel} ${counts[m.typeKey]}`;
         } else {
-          counts[m.typeKey] = (counts[m.typeKey] || 0) + 1;
-          m.label = totals[m.typeKey] > 1
-            ? `${MARK_CONFIG[m.typeKey].baseLabel} ${counts[m.typeKey]}`
-            : MARK_CONFIG[m.typeKey].baseLabel;
+          const prefix = MARK_DEFS[m.typeKey].prefix;
+          counters[m.typeKey] = (counters[m.typeKey] || 0) + 1;
+          m.label = `${prefix}-${counters[m.typeKey]}`;
         }
 
         if (m.marker) {
-          m.marker.setIcon(buildSurveyDivIcon(m.typeKey, m.label));
+          m.marker.setIcon(createPinDivIcon(m.typeKey, m.label));
           if (m.marker.getPopup()) {
-            m.marker.setPopupContent(buildSurveyPopupHtml(m, idx));
+            m.marker.setPopupContent(createMarkPopupHtml(m, idx));
           }
         }
       });
 
-      updateSurveyToolBanner();
-      refreshNativeShareButtonVisibility();
+      updateActiveToolBanner();
+      renderPlacedMarksList();
+      updateConditionalShareButton();
     }
 
-    function redrawSurveyRoute() {
-      midpointSpanMarkers.forEach((mm) => {
-        if (surveyMap) surveyMap.removeLayer(mm);
+    function redrawRouteAndTotals() {
+      midpointBadges.forEach((b) => {
+        if (surveyMap) surveyMap.removeLayer(b);
       });
-      midpointSpanMarkers = [];
+      midpointBadges = [];
 
       let totalM = 0;
       const coords = surveyState.marks.map((m) => [m.lat, m.lng]);
 
-      if (surveyMap && routeCasingPolyline && routeCorePolyline) {
-        routeCasingPolyline.setLatLngs(coords);
-        routeCorePolyline.setLatLngs(coords);
+      if (surveyMap && routeHaloLine && routeCoreLine) {
+        routeHaloLine.setLatLngs(coords);
+        routeCoreLine.setLatLngs(coords);
 
         for (let i = 1; i < surveyState.marks.length; i++) {
           const prev = surveyState.marks[i - 1];
           const curr = surveyState.marks[i];
-          const segM = L.latLng(prev.lat, prev.lng).distanceTo(L.latLng(curr.lat, curr.lng));
-          totalM += segM;
+          const spanMeters = L.latLng(prev.lat, prev.lng).distanceTo(L.latLng(curr.lat, curr.lng));
+          totalM += spanMeters;
 
           const midLat = (prev.lat + curr.lat) / 2;
           const midLng = (prev.lng + curr.lng) / 2;
-          const warnCls = segM > 80 ? 'long-span' : '';
+          const longCls = spanMeters > 80 ? 'long-span' : '';
 
-          const pillIcon = L.divIcon({
+          const badgeIcon = L.divIcon({
             className: '',
-            html: `<span class="span-dist-pill ${warnCls}">${segM.toFixed(1)} m</span>`,
+            html: `<span class="midpoint-badge ${longCls}">${spanMeters.toFixed(1)} m</span>`,
             iconSize: [0, 0]
           });
 
-          const midM = L.marker([midLat, midLng], {
-            icon: pillIcon,
+          const midMarker = L.marker([midLat, midLng], {
+            icon: badgeIcon,
             interactive: false,
-            zIndexOffset: 400
+            zIndexOffset: 350
           }).addTo(surveyMap);
 
-          midpointSpanMarkers.push(midM);
+          midpointBadges.push(midMarker);
         }
       }
 
-      surveyState.totalDistanceMeters = totalM;
+      surveyState.totalMeters = totalM;
 
       const count = surveyState.marks.length;
-      const np = surveyState.marks.filter((m) => m.typeKey === 'NEW_POLE').length;
-      const ep = surveyState.marks.filter((m) => m.typeKey === 'EXISTING_POLE').length;
+      const npCount = surveyState.marks.filter((m) => m.typeKey === 'NEW_POLE').length;
+      const epCount = surveyState.marks.filter((m) => m.typeKey === 'EXISTING_POLE').length;
+      const mhCount = surveyState.marks.filter((m) => m.typeKey === 'MANHOLE').length;
       const picks = surveyState.marks.filter((m) => ['FAT', 'SUB_BOX', 'JB'].includes(m.typeKey)).map((m) => m.label);
 
-      document.getElementById('surveyTotalDistBadge').textContent = `Total: ${totalM.toFixed(1)} m`;
-      document.getElementById('surveyPointCountBadge').textContent = `${count} ${count === 1 ? 'mark' : 'marks'}`;
-      document.getElementById('panelTotalDist').textContent = `${totalM.toFixed(1)} m`;
-      document.getElementById('panelBreakdown').textContent = `${np} NP · ${ep} EP${picks.length ? ' · ' + picks.join(',') : ''}`;
+      document.getElementById('toolbarTotalBadge').textContent = `Total: ${totalM.toFixed(1)} m`;
+      document.getElementById('toolbarMarksBadge').textContent = `${count} ${count === 1 ? 'mark' : 'marks'}`;
+      document.getElementById('summaryTotalDist').textContent = `${totalM.toFixed(1)} m`;
 
-      document.getElementById('surveyUndoBtn').disabled = count === 0;
-      document.getElementById('surveyClearBtn').disabled = count === 0;
+      const pickStr = picks.length > 0 ? picks.join(', ') : 'No Pick Pt';
+      const mhStr = mhCount > 0 ? ` · ${mhCount} MH` : '';
+      document.getElementById('summaryCountsVal').textContent = `${npCount} NP · ${epCount} EP · ${pickStr}${mhStr}`;
 
-      refreshNativeShareButtonVisibility();
-      updateCarryOverChip();
+      document.getElementById('placedMarksToggleLabel').textContent = `Placed Marks (${count})`;
+      document.getElementById('mapUndoBtn').disabled = count === 0;
+
+      renderPlacedMarksList();
+      updateConditionalShareButton();
     }
 
-    function undoLastSurveyMark() {
+    function togglePlacedMarksList() {
+      surveyState.marksListExpanded = !surveyState.marksListExpanded;
+      document.getElementById('placedMarksList').classList.toggle('hidden', !surveyState.marksListExpanded);
+      document.getElementById('placedMarksChevron').innerHTML = surveyState.marksListExpanded ? '&#9652;' : '&#9662;';
+    }
+
+    function renderPlacedMarksList() {
+      const listEl = document.getElementById('placedMarksList');
+      if (surveyState.marks.length === 0) {
+        listEl.innerHTML = '<div style="padding:12px;text-align:center;color:var(--muted);font-size:0.8rem;">No marks placed yet. Tap the satellite map to begin plotting.</div>';
+        return;
+      }
+
+      listEl.innerHTML = surveyState.marks.map((m, idx) => {
+        let segTxt = 'Origin';
+        if (idx > 0) {
+          const prev = surveyState.marks[idx - 1];
+          const d = L.latLng(prev.lat, prev.lng).distanceTo(L.latLng(m.lat, m.lng));
+          segTxt = `+${d.toFixed(1)} m`;
+        }
+        return `
+          <div class="mark-item-row">
+            <div style="flex:1;min-width:0;cursor:pointer;" onclick="focusSurveyMark('${m.id}')">
+              <div style="font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                #${idx + 1} &middot; ${escapeHtml(m.label)}
+              </div>
+              <div style="font-size:0.72rem;color:var(--muted);">
+                ${escapeHtml(MARK_DEFS[m.typeKey].categoryLabel)} &middot; <strong>${segTxt}</strong>
+              </div>
+            </div>
+            <button type="button" class="del-mini-btn" onclick="deleteMarkById('${m.id}')">&#10005;</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.focusSurveyMark = function(id) {
+      const found = surveyState.marks.find((m) => m.id === id);
+      if (!found || !surveyMap) return;
+      surveyMap.setView([found.lat, found.lng], 20, { animate: true });
+      if (found.marker) found.marker.openPopup();
+    };
+
+    function undoLastMark() {
       if (surveyState.marks.length === 0) return;
       if (surveyMap) surveyMap.closePopup();
-      const removed = surveyState.marks.pop();
-      if (removed.marker && surveyMap) surveyMap.removeLayer(removed.marker);
-      refreshSurveyClientLabels();
-      redrawSurveyRoute();
-      showToast(`Removed ${removed.label}`);
+      const last = surveyState.marks.pop();
+      if (last.marker && surveyMap) surveyMap.removeLayer(last.marker);
+      refreshAllSurveyLabels();
+      redrawRouteAndTotals();
+      syncCoordinatesIntoMaterialsInputs();
+      showToast(`Removed ${last.label}`);
     }
 
-    window.deleteSurveyMarkById = function(id) {
+    window.deleteMarkById = function(id) {
       const idx = surveyState.marks.findIndex((m) => m.id === id);
       if (idx === -1) return;
       if (surveyMap) surveyMap.closePopup();
       const [removed] = surveyState.marks.splice(idx, 1);
       if (removed.marker && surveyMap) surveyMap.removeLayer(removed.marker);
-      refreshSurveyClientLabels();
-      redrawSurveyRoute();
+      refreshAllSurveyLabels();
+      redrawRouteAndTotals();
+      syncCoordinatesIntoMaterialsInputs();
       showToast(`Deleted ${removed.label}`);
     };
 
-    function openClearSurveyModal() {
-      if (surveyState.marks.length === 0) return;
-      document.getElementById('clearSurveyModal').classList.remove('hidden');
-    }
-
-    function confirmClearAllSurveyMarks() {
-      if (surveyMap) surveyMap.closePopup();
-      surveyState.marks.forEach((m) => {
-        if (m.marker && surveyMap) surveyMap.removeLayer(m.marker);
-      });
-      surveyState.marks = [];
-      redrawSurveyRoute();
-      document.getElementById('kmlConfirmBanner').classList.add('hidden');
-      closeCustomModal('clearSurveyModal');
-      showToast('Cleared survey marks');
-    }
-
-    /* ---------- Clean 1-Tap KML Download & Conditional File-Only Share ---------- */
-    function getSurveyKmlFileName() {
-      const rawName = getSharedClientName() || 'Client Survey';
-      const safe = rawName
+    /* ==================== CLEAN 1-TAP KML EXPORT & CONDITIONAL FILE SHARE ==================== */
+    function getClientKmlFilename() {
+      const raw = getCurrentClientName() || 'Client Survey';
+      const cleaned = raw
         .replace(/[<>:"/\\|?*\x00-\x1F]+/g, ' ')
         .replace(/\s+/g, ' ')
         .trim()
         .replace(/^\.+|\.+$/g, '');
-      return `${safe || 'Client Survey'}.kml`;
+      return `${cleaned || 'Client Survey'}.kml`;
     }
 
-    function buildSurveyKmlContent() {
-      const cName = getSharedClientName() || 'Client Survey';
-      const wOrder = getSharedWorkOrder() || 'N/A';
+    function generateSurveyKmlXml() {
+      const cName = getCurrentClientName() || 'Client Survey';
+      const wOrder = getCurrentWorkOrder() || 'N/A';
 
-      const stylesXml = Object.values(MARK_CONFIG).map((cfg) => `
-    <Style id="st_${cfg.key}">
+      const stylesXml = Object.values(MARK_DEFS).map((d) => `
+    <Style id="st_${d.key}">
       <IconStyle>
-        <color>${cfg.kmlColor}</color>
+        <color>${d.kmlColor}</color>
         <scale>1.15</scale>
         <Icon>
-          <href>${cfg.kmlIcon}</href>
+          <href>${d.kmlIcon}</href>
         </Icon>
       </IconStyle>
     </Style>`).join('');
 
       const placemarksXml = surveyState.marks.map((m, idx) => {
-        const cfg = MARK_CONFIG[m.typeKey];
+        const def = MARK_DEFS[m.typeKey];
         // Client Home <Placemark><name> is strictly the exact Client Name
-        const pmName = m.typeKey === 'CLIENT_HOME' ? cName : m.label;
-        let spanTxt = 'Start point';
+        const placemarkName = m.typeKey === 'CLIENT_HOME' ? cName : m.label;
+        let spanNote = 'Route origin';
         if (idx > 0) {
           const prev = surveyState.marks[idx - 1];
-          const segM = L.latLng(prev.lat, prev.lng).distanceTo(L.latLng(m.lat, m.lng));
-          spanTxt = `Span from ${prev.label}: ${segM.toFixed(1)} m`;
+          const d = L.latLng(prev.lat, prev.lng).distanceTo(L.latLng(m.lat, m.lng));
+          spanNote = `Span from ${prev.label}: ${d.toFixed(1)} m`;
         }
         return `
     <Placemark>
-      <name>${escapeXml(pmName)}</name>
-      <description>${escapeXml(`Work Order: ${wOrder} | Type: ${cfg.baseLabel} | ${spanTxt}`)}</description>
+      <name>${escapeXml(placemarkName)}</name>
+      <description>${escapeXml(`Work Order: ${wOrder} | Type: ${def.categoryLabel} | ${spanNote}`)}</description>
       <styleUrl>#st_${m.typeKey}</styleUrl>
       <Point>
         <coordinates>${m.lng.toFixed(6)},${m.lat.toFixed(6)},0</coordinates>
@@ -2325,15 +2676,15 @@
     </Placemark>`;
       }).join('');
 
-      let routeXml = '';
+      let routeLineXml = '';
       if (surveyState.marks.length >= 2) {
-        const coordList = surveyState.marks
+        const coordTupleList = surveyState.marks
           .map((m) => `${m.lng.toFixed(6)},${m.lat.toFixed(6)},0`)
           .join(' ');
-        routeXml = `
+        routeLineXml = `
     <Placemark>
-      <name>${escapeXml(`${cName} Route (${surveyState.totalDistanceMeters.toFixed(1)} m)`)}</name>
-      <description>${escapeXml(`Work Order: ${wOrder} | Total Distance: ${surveyState.totalDistanceMeters.toFixed(1)} m`)}</description>
+      <name>${escapeXml(`${cName} Fiber Route (${surveyState.totalMeters.toFixed(1)} m)`)}</name>
+      <description>${escapeXml(`Work Order: ${wOrder} | Total Distance: ${surveyState.totalMeters.toFixed(1)} m`)}</description>
       <Style>
         <LineStyle>
           <color>ff6e760f</color>
@@ -2342,7 +2693,7 @@
       </Style>
       <LineString>
         <tessellate>1</tessellate>
-        <coordinates>${coordList}</coordinates>
+        <coordinates>${coordTupleList}</coordinates>
       </LineString>
     </Placemark>`;
       }
@@ -2351,20 +2702,20 @@
 <kml xmlns="http://www.opengis.net/kml/2.2">
   <Document>
     <name>${escapeXml(cName)}</name>
-    <description>${escapeXml(`Work Order: ${wOrder} | Total Route Distance: ${surveyState.totalDistanceMeters.toFixed(1)} m`)}</description>${stylesXml}${placemarksXml}${routeXml}
+    <description>${escapeXml(`Work Order: ${wOrder} | Total Distance: ${surveyState.totalMeters.toFixed(1)} m`)}</description>${stylesXml}${placemarksXml}${routeLineXml}
   </Document>
 </kml>`;
     }
 
-    function refreshNativeShareButtonVisibility() {
-      const shareBtn = document.getElementById('nativeShareKmlBtn');
+    function updateConditionalShareButton() {
+      const shareBtn = document.getElementById('shareFileBtn');
       if (!shareBtn) return;
       try {
         if (surveyState.marks.length > 0 && navigator.share && navigator.canShare && typeof File !== 'undefined') {
-          const testFile = new File([buildSurveyKmlContent()], getSurveyKmlFileName(), {
+          const testKmlFile = new File([generateSurveyKmlXml()], getClientKmlFilename(), {
             type: 'application/vnd.google-earth.kml+xml'
           });
-          if (navigator.canShare({ files: [testFile] })) {
+          if (navigator.canShare({ files: [testKmlFile] })) {
             shareBtn.classList.remove('hidden');
             return;
           }
@@ -2375,54 +2726,45 @@
 
     function downloadSurveyKml() {
       showError('');
-      if (!getSharedClientName()) {
-        showError('Please enter Client Name before downloading the KML file.');
-        return;
-      }
-      const woVal = getSharedWorkOrder();
-      if (woVal && !isValidWorkOrder(woVal)) {
-        showError('Work Order format is invalid. Use RITM (11 chars) or MTNFTT (15 chars).');
-        return;
-      }
       if (surveyState.marks.length === 0) {
-        showError('Place at least 1 mark on the survey map before downloading KML.');
+        showError('Please place at least one survey mark on the map before downloading KML.');
         return;
       }
 
-      const fileName = getSurveyKmlFileName();
-      const kmlXml = buildSurveyKmlContent();
+      const fileName = getClientKmlFilename();
+      const kmlXml = generateSurveyKmlXml();
 
       const blob = new Blob([kmlXml], { type: 'application/vnd.google-earth.kml+xml;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
+      const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
+      a.href = blobUrl;
       a.download = fileName;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
 
-      const confirmBanner = document.getElementById('kmlConfirmBanner');
-      confirmBanner.innerHTML = `Downloaded <strong>${escapeHtml(fileName)}</strong>! Tap <strong>Open/Share</strong> on Chrome's download notification (or <strong>&#8942; &rarr; Downloads &rarr; Share</strong>) to send it to WhatsApp, Telegram, or Gmail.`;
-      confirmBanner.classList.remove('hidden');
+      const tip = document.getElementById('kmlDownloadTip');
+      tip.innerHTML = `Downloaded "<strong>${escapeHtml(fileName)}</strong>". Tap <strong>Open/Share</strong> on Chrome's download notification or <strong>&#8942; &rarr; Downloads &rarr; Share</strong> to send via WhatsApp, Telegram, or Gmail.`;
+      tip.classList.remove('hidden');
     }
 
-    async function shareSurveyKmlNatively() {
+    async function shareKmlFileOnly() {
       showError('');
       if (surveyState.marks.length === 0) return;
       try {
-        const kmlFile = new File([buildSurveyKmlContent()], getSurveyKmlFileName(), {
+        const kmlFile = new File([generateSurveyKmlXml()], getClientKmlFilename(), {
           type: 'application/vnd.google-earth.kml+xml'
         });
-        // Share strictly the file with zero text and zero redirects
+        // Strictly share ONLY { files: [kmlFile] } with zero summary text and zero redirects
         await navigator.share({ files: [kmlFile] });
       } catch (err) {
         if (err && err.name === 'AbortError') return;
-        showError('Direct file sharing is restricted by this browser. Use the Download KML button above.');
+        showError('Direct file sharing is blocked by this browser. Use the Download KML button above.');
       }
     }
 
-    /* ==================== PAGES 2 & 3: EXACT HC CLIENT MATERIALS REPORT ==================== */
+    /* ==================== STEP 2 & STEP 3: MATERIALS & QUANTITIES PORTAL ==================== */
     function populateDropdown(selectId, items, placeholder) {
       const select = document.getElementById(selectId);
       select.innerHTML = '';
@@ -2454,7 +2796,7 @@
       } else {
         inp.style.display = 'none';
       }
-      refreshQuantitiesPillState();
+      updateStepNavAvailability();
     }
 
     function getDropdownValue(selectId, inputId) {
@@ -2530,9 +2872,8 @@
     function goToStep2() {
       showError('');
 
-      // Ensure Materials wrapper is visible if clicked from top pill
-      document.getElementById('surveyPageView').classList.add('hidden');
-      document.getElementById('materialsWrapper').classList.remove('hidden');
+      document.getElementById('stepSurveyView').classList.add('hidden');
+      document.getElementById('materialsPortalWrapper').classList.remove('hidden');
 
       const clientVal = document.getElementById('clientName').value.trim();
       const woInput = document.getElementById('workOrder');
@@ -2542,7 +2883,7 @@
       if (!clientVal || !woVal || !getDropdownValue('splicerSelect', 'splicerOther')) {
         document.getElementById('step2View').classList.add('hidden');
         if (catalogLoaded) document.getElementById('step1View').classList.remove('hidden');
-        updateNavPillsUI('MATERIALS');
+        setStepHeaderUI('MATERIALS');
         showError('Client Name, Work Order, and Splicer are mandatory before proceeding.');
         return;
       }
@@ -2550,7 +2891,7 @@
       if (!isValidWorkOrder(woVal)) {
         document.getElementById('step2View').classList.add('hidden');
         if (catalogLoaded) document.getElementById('step1View').classList.remove('hidden');
-        updateNavPillsUI('MATERIALS');
+        setStepHeaderUI('MATERIALS');
         showError('Work Order must start with RITM (11 characters total) or MTNFTT (15 characters total) using letters and numbers only.');
         woInput.focus();
         return;
@@ -2660,11 +3001,32 @@
         qtyContainer.appendChild(note);
       }
 
-      updateCarryOverChip();
+      // Show subtle helper chip to insert surveyed route details if a survey was plotted
+      const chipBtn = document.getElementById('insertSurveyRemarksChip');
+      if (surveyState.marks.length >= 2) {
+        chipBtn.textContent = `+ Insert Survey Summary (${surveyState.totalMeters.toFixed(1)} m)`;
+        chipBtn.classList.remove('hidden');
+      } else {
+        chipBtn.classList.add('hidden');
+      }
+
       document.getElementById('step1View').classList.add('hidden');
       document.getElementById('step2View').classList.remove('hidden');
-      updateNavPillsUI('QUANTITIES');
+      setStepHeaderUI('QUANTITIES');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function appendSurveySummaryToRemarks() {
+      const np = surveyState.marks.filter((m) => m.typeKey === 'NEW_POLE').length;
+      const ep = surveyState.marks.filter((m) => m.typeKey === 'EXISTING_POLE').length;
+      const picks = surveyState.marks.filter((m) => ['FAT', 'SUB_BOX', 'JB'].includes(m.typeKey)).map((m) => m.label);
+      const summaryLine = `Survey route: ${surveyState.totalMeters.toFixed(1)}m (${np} NP, ${ep} EP${picks.length ? ', ' + picks.join('/') : ''})`;
+
+      const rem = document.getElementById('remarks');
+      if (!rem.value.includes(summaryLine)) {
+        rem.value = rem.value.trim() ? `${rem.value.trim()} | ${summaryLine}` : summaryLine;
+        showToast('Inserted survey summary into Remarks');
+      }
     }
 
     function goToStep1() {
@@ -2672,10 +3034,10 @@
       closeScanner();
       document.getElementById('step2View').classList.add('hidden');
       document.getElementById('step1View').classList.remove('hidden');
-      updateNavPillsUI('MATERIALS');
+      setStepHeaderUI('MATERIALS');
     }
 
-    /* ---------- Router 16-Char Barcode Scanner ---------- */
+    /* ---------- Router Barcode Scanner ---------- */
     async function openScanner() {
       document.getElementById('scannerModal').classList.remove('hidden');
       const statusEl = document.getElementById('scanStatus');
@@ -2767,7 +3129,7 @@
       }
     }
 
-    /* ---------- Final POST Submission to Apps Script ---------- */
+    /* ---------- Submit Materials & Coordinates Report ---------- */
     async function handleSubmit() {
       showError('');
       const controls = document.querySelectorAll('#quantitiesContainer [data-mat-id]');
@@ -2819,24 +3181,25 @@
         return;
       }
 
-      const coords = getEffectiveCoordinates();
-      const surveyDist = surveyState.marks.length >= 2
-        ? Number(surveyState.totalDistanceMeters.toFixed(1))
-        : '';
+      const latRaw = document.getElementById('latitude').value.trim();
+      const lngRaw = document.getElementById('longitude').value.trim();
+      const gpsAcc = surveyState.liveGps ? Math.round(surveyState.liveGps.accuracy) : '';
+      const surveyDist = surveyState.marks.length >= 2 ? Number(surveyState.totalMeters.toFixed(1)) : '';
 
       const payload = {
         date: document.getElementById('jobDate').value.trim(),
         clientName: document.getElementById('clientName').value.trim(),
         workOrder: woVal,
+        latitude: latRaw,
+        longitude: lngRaw,
+        gpsAccuracy: gpsAcc,
+        surveyDistanceMeters: surveyDist,
         location: getDropdownValue('locationSelect', 'locationOther'),
         splicer: getDropdownValue('splicerSelect', 'splicerOther'),
         rigger: getDropdownValue('riggerSelect', 'riggerOther'),
         serialNumber: finalSn,
         remarks: document.getElementById('remarks').value.trim(),
-        items: itemsPayload,
-        latitude: coords.lat,
-        longitude: coords.lng,
-        surveyDistanceMeters: surveyDist
+        items: itemsPayload
       };
 
       const submitBtn = document.getElementById('submitBtn');
@@ -2859,8 +3222,8 @@
           throw new Error(res.error || 'Server rejected the submission.');
         }
 
-        document.getElementById('materialsWrapper').classList.add('hidden');
-        updateNavPillsUI('SUCCESS');
+        document.getElementById('materialsPortalWrapper').classList.add('hidden');
+        setStepHeaderUI('SUCCESS');
 
         const msgEl = document.getElementById('successMsg');
         if (res.whatsappSent) {
@@ -2878,9 +3241,8 @@
       }
     }
 
-    /* ---------- Full Reset Across Both Survey & Materials ---------- */
+    /* ---------- Clean Reset Across Both Survey & Materials ---------- */
     function resetForm() {
-      // 1. Reset Materials state
       selectedIds.clear();
       Object.keys(quantities).forEach((k) => delete quantities[k]);
       routerSerial = '';
@@ -2897,7 +3259,10 @@
       sWoEl.value = '';
       handleWorkOrderInput(sWoEl, 'surveyWoHint', false);
 
+      document.getElementById('latitude').value = '';
+      document.getElementById('longitude').value = '';
       document.getElementById('remarks').value = '';
+
       ['locationSelect', 'splicerSelect', 'riggerSelect'].forEach((id) => {
         document.getElementById(id).value = '';
       });
@@ -2906,35 +3271,39 @@
         el.value = '';
         el.style.display = 'none';
       });
+
       updateBadge();
       if (catalogLoaded) renderChecklist();
 
-      // 2. Reset Survey Map state cleanly
+      // Clear placed survey marks & collapse workspace back to clean Step 1 Setup
       if (surveyMap) surveyMap.closePopup();
       surveyState.marks.forEach((m) => {
         if (m.marker && surveyMap) surveyMap.removeLayer(m.marker);
       });
       surveyState.marks = [];
-      surveyState.totalDistanceMeters = 0;
-      surveyState.mapOpened = false;
-      surveyState.activeTool = 'CLIENT_HOME';
-      redrawSurveyRoute();
-      refreshSurveyClientLabels();
+      surveyState.totalMeters = 0;
+      surveyState.unlocked = false;
+      surveyState.activeMarkType = 'CLIENT_HOME';
+      surveyState.marksListExpanded = false;
 
-      document.getElementById('kmlConfirmBanner').classList.add('hidden');
-      document.getElementById('openSurveyMapBtn').textContent = 'Open Survey Map';
-      document.getElementById('surveySetupFields').classList.remove('hidden');
-      document.getElementById('surveyCompactHeader').classList.add('hidden');
-      document.getElementById('surveyMapSection').classList.add('hidden');
+      redrawRouteAndTotals();
+      refreshAllSurveyLabels();
 
-      // 3. Return to Step 1 (Survey with Skip Option)
+      document.getElementById('placedMarksList').classList.add('hidden');
+      document.getElementById('placedMarksChevron').innerHTML = '&#9662;';
+      document.getElementById('kmlDownloadTip').classList.add('hidden');
+      document.getElementById('startSurveyBtn').textContent = 'Start Field Survey — Open Map';
+      document.getElementById('surveySetupCard').classList.remove('hidden');
+      document.getElementById('surveyCompactBar').classList.add('hidden');
+      document.getElementById('surveyWorkspace').classList.add('hidden');
+
       document.getElementById('successView').classList.add('hidden');
       document.getElementById('step2View').classList.add('hidden');
-      switchPage('SURVEY');
+      navigateToStep('SURVEY');
     }
 
-    /* ---------- Asynchronous Background Catalog Loader ---------- */
-    async function loadMaterialsCatalog() {
+    /* ---------- Non-Blocking Asynchronous Catalog Loader ---------- */
+    async function fetchMaterialsCatalog() {
       const loadingEl = document.getElementById('loadingView');
       const retryBtn = document.getElementById('retryCatalogBtn');
       loadingEl.classList.remove('hidden');
@@ -2943,7 +3312,7 @@
 
       if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('PASTE_YOUR')) {
         loadingEl.classList.add('hidden');
-        if (currentActivePage === 'MATERIALS') {
+        if (activeStepName === 'MATERIALS') {
           showError('Please paste your Apps Script /exec URL into APPS_SCRIPT_URL.');
         }
         return;
@@ -2967,19 +3336,19 @@
         populateDropdown('splicerSelect', catalog.technicians, 'Splicer');
         populateDropdown('riggerSelect', catalog.technicians, 'Rigger');
 
-        document.getElementById('splicerSelect').addEventListener('change', refreshQuantitiesPillState);
-        document.getElementById('splicerOther').addEventListener('input', refreshQuantitiesPillState);
+        document.getElementById('splicerSelect').addEventListener('change', updateStepNavAvailability);
+        document.getElementById('splicerOther').addEventListener('input', updateStepNavAvailability);
 
         document.getElementById('categorySelect').value = '4';
         renderChecklist();
 
         loadingEl.classList.add('hidden');
         document.getElementById('step1View').classList.remove('hidden');
-        refreshQuantitiesPillState();
+        updateStepNavAvailability();
       } catch (err) {
         loadingEl.textContent = 'Could not load Materials Template (' + err.message + ').';
         retryBtn.classList.remove('hidden');
-        if (currentActivePage === 'MATERIALS') {
+        if (activeStepName === 'MATERIALS') {
           showError('Could not load Materials Template: ' + err.message);
         }
       }
@@ -2987,8 +3356,7 @@
 
     window.onload = function() {
       setTodayDate();
-      // Load catalog silently in background so Survey works immediately even on slow mobile data
-      loadMaterialsCatalog();
+      fetchMaterialsCatalog();
     };
   </script>
 </body>
