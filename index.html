@@ -2760,7 +2760,7 @@
         await navigator.share({ files: [kmlFile] });
       } catch (err) {
         if (err && err.name === 'AbortError') return;
-        showError('Direct file sharing is blocked by this browser. Use the Download KML button above.');
+        showError('Direct file sharing is blocked by this browser. Use the Download KML button below.');
       }
     }
 
