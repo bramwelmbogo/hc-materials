@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>HC Field Survey &amp; Materials</title>
+  <title>HC Field Portal — Survey, Materials &amp; Preactivation</title>
 
   <!-- Clean Leaflet 1.9.4 CSS & JS (Loaded without SRI integrity/crossorigin attributes to prevent browser blocking) -->
   <link id="leafletPrimaryCss" rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -13,17 +13,24 @@
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
   <style>
-    /* Exact Visual Theme Tokens from HC Client Materials Report */
+    /* Visual Theme Tokens */
     :root {
       --primary: #0f766e;
       --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --primary-soft: #f0fdfa;
       --bg: #f1f5f9;
       --card: #ffffff;
       --border: #cbd5e1;
+      --border-light: #e2e8f0;
       --text: #0f172a;
       --muted: #475569;
       --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
       --ok: #15803d;
+      --ok-bg: #dcfce7;
     }
 
     * {
@@ -34,7 +41,7 @@
 
     body {
       margin: 0;
-      padding: 12px;
+      padding: 12px 12px 32px;
       background: var(--bg);
       color: var(--text);
     }
@@ -47,9 +54,10 @@
       max-width: 540px;
       margin: 0 auto;
       background: var(--card);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 16px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--border-light);
     }
 
     h1 {
@@ -59,7 +67,7 @@
     }
 
     .subtitle {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
       margin-bottom: 12px;
     }
@@ -68,11 +76,11 @@
       display: none !important;
     }
 
-    /* ==================== TOP 3-STEP NAVIGATION BAR ==================== */
+    /* ==================== TOP 4-STEP NAVIGATION BAR ==================== */
     .step-nav {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
       background: #f1f5f9;
       padding: 4px;
       border-radius: 10px;
@@ -84,9 +92,9 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      padding: 8px 4px;
+      padding: 8px 3px;
       border-radius: 7px;
       cursor: pointer;
       text-align: center;
@@ -114,7 +122,7 @@
 
     label {
       display: block;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       margin-bottom: 5px;
       color: var(--text);
@@ -124,6 +132,12 @@
       color: var(--danger);
     }
 
+    .opt-tag {
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
     input[type="text"],
     input[type="date"],
     input[type="number"],
@@ -131,7 +145,7 @@
     textarea {
       width: 100%;
       padding: 11px 12px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: #ffffff;
@@ -198,12 +212,12 @@
     .btn {
       width: 100%;
       padding: 13px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 600;
       border: none;
       border-radius: 8px;
       cursor: pointer;
-      margin-top: 12px;
+      margin-top: 10px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -243,7 +257,8 @@
       border: 1px solid #fecaca;
       padding: 10px 12px;
       border-radius: 8px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
+      font-weight: 600;
       margin-bottom: 12px;
       display: none;
     }
@@ -267,7 +282,7 @@
       color: var(--primary-dark);
       border: 1.5px solid #99f6e4;
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -314,7 +329,6 @@
       flex-shrink: 0;
     }
 
-    /* 4-Button Marker Toolbar Card */
     .survey-toolbar-card {
       background: #ffffff;
       border: 1px solid var(--border);
@@ -402,7 +416,6 @@
       color: #ffffff;
     }
 
-    /* 4-Column Marker Grid */
     .mark-grid-4 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -459,7 +472,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Clean Inline Sub-Option Bar for Poles & Pick Point */
     .sub-option-drawer {
       margin-top: 8px;
       padding: 8px;
@@ -516,7 +528,7 @@
       flex-shrink: 0;
     }
 
-    /* ==================== CRITICAL NON-COLLAPSIBLE MAP WRAPPER ==================== */
+    /* ==================== NON-COLLAPSIBLE MAP WRAPPER ==================== */
     #surveyMapWrapper {
       width: 100%;
       height: 430px;
@@ -548,7 +560,6 @@
       z-index: 1;
     }
 
-    /* Ensure Leaflet tiles are never distorted by responsive image rules */
     .leaflet-container img.leaflet-tile {
       max-width: none !important;
       max-height: none !important;
@@ -559,7 +570,6 @@
       background: rgba(255, 255, 255, 0.78) !important;
     }
 
-    /* Floating Map Overlays (Sit cleanly above #surveyMap z-index: 1) */
     .map-active-pill {
       position: absolute;
       top: 10px;
@@ -634,7 +644,6 @@
       pointer-events: none;
     }
 
-    /* Compact Quick-Switcher Shown at Bottom of Fullscreen Map */
     .fs-quick-bar {
       display: none;
       position: absolute;
@@ -676,7 +685,6 @@
       border-color: var(--primary);
     }
 
-    /* Map Loading Overlay Fallback */
     .map-loading-mask {
       position: absolute;
       inset: 0;
@@ -1024,7 +1032,338 @@
 
     .status-view {
       text-align: center;
-      padding: 24px 8px;
+      padding: 20px 8px;
+    }
+
+    /* ==================== STEP 4: PREACTIVATION STYLES ==================== */
+    .preact-gps-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      border: 1px solid #99f6e4;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+
+    .preact-gps-strip.warn {
+      background: var(--warn-bg);
+      border-color: #fde68a;
+      color: var(--warn);
+    }
+
+    .preact-gps-strip.err {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    .preact-gps-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .preact-gps-title {
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .preact-gps-strip.warn .preact-gps-title { color: var(--warn); }
+    .preact-gps-strip.err .preact-gps-title { color: var(--danger); }
+
+    .preact-gps-coords {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .mini-btn {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--primary-dark);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-row input {
+      flex: 1;
+    }
+
+    .helper-text {
+      margin-top: 5px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .helper-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .sync-banner {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: var(--primary-dark);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .seg-btn {
+      padding: 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .homes-subpicker {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+    }
+
+    .homes-subpicker.show {
+      display: block;
+    }
+
+    .homes-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .checkbox-label {
+      font-size: 0.82rem;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .checkbox-label small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    /* Live 4-Stage Preactivation Progress Tracker */
+    .tracker-card {
+      display: none;
+      margin-top: 16px;
+      padding: 15px 13px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+    }
+
+    .tracker-card.show {
+      display: block;
+    }
+
+    .tracker-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 11px;
+    }
+
+    .tracker-wo {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-queued { background: #fef3c7; color: #b45309; }
+    .badge-processing { background: #e0f2fe; color: #0369a1; }
+    .badge-completed { background: #dcfce7; color: #15803d; }
+    .badge-error { background: #fee2e2; color: #b91c1c; }
+
+    .stage-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stage-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 11px;
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      font-size: 0.84rem;
+    }
+
+    .stage-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .stage-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.73rem;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    .stage-item.running {
+      border-color: #38bdf8;
+      background: #f0f9ff;
+    }
+    .stage-item.running .stage-dot {
+      background: #0284c7;
+      color: #ffffff;
+      animation: stagePulse 1.2s infinite;
+    }
+
+    .stage-item.done {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+    .stage-item.done .stage-dot {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .stage-item.skipped {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+    .stage-item.skipped .stage-dot {
+      background: #64748b;
+      color: #ffffff;
+    }
+
+    .stage-item.failed {
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+    .stage-item.failed .stage-dot {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .stage-state-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .tracker-msg {
+      margin-top: 11px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      color: #334155;
+    }
+
+    .tracker-msg.success {
+      background: var(--ok-bg);
+      border-color: #86efac;
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    .tracker-msg.error {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    @keyframes stagePulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.1); opacity: 0.8; }
     }
 
     /* ==================== MODALS & TOASTS ==================== */
@@ -1100,19 +1439,22 @@
 <body>
 
   <div class="container">
-    <h1>HC Field Survey &amp; Materials</h1>
-    <div class="subtitle" id="stepIndicator">Step 1 of 3: Field Survey (Optional)</div>
+    <h1>HC Field Survey, Materials &amp; Preactivation</h1>
+    <div class="subtitle" id="stepIndicator">Step 1 of 4: Field Survey (Optional)</div>
 
-    <!-- Top 3-Step Navigation Bar -->
+    <!-- Top 4-Step Navigation Bar -->
     <div class="step-nav" role="tablist" aria-label="Portal Workflow Steps">
       <button type="button" id="tabBtnSurvey" class="step-nav-btn active" onclick="navigateToStep('SURVEY')">
-        1. Survey (Optional)
+        1. Survey
       </button>
       <button type="button" id="tabBtnMaterials" class="step-nav-btn" onclick="navigateToStep('MATERIALS')">
         2. Materials
       </button>
       <button type="button" id="tabBtnQuantities" class="step-nav-btn" onclick="goToStep2()" disabled>
         3. Quantities
+      </button>
+      <button type="button" id="tabBtnPreactivate" class="step-nav-btn" onclick="navigateToStep('PREACTIVATE')">
+        4. Preactivate
       </button>
     </div>
 
@@ -1128,7 +1470,7 @@
         <span aria-hidden="true">&rarr;</span>
       </button>
 
-      <!-- Survey Setup Card (Collapses into compact bar once map opens) -->
+      <!-- Survey Setup Card -->
       <div id="surveySetupCard" class="survey-setup-card">
         <div class="field">
           <label for="surveyClientName">Client Name <span class="req">*</span></label>
@@ -1168,7 +1510,7 @@
         <button type="button" class="edit-info-btn" onclick="toggleSurveyInfoEditor()">Edit Info</button>
       </div>
 
-      <!-- Active Survey Workspace: Toolbar -> Explicit Map Wrapper -> Summary Card -->
+      <!-- Active Survey Workspace -->
       <div id="surveyWorkspace" class="hidden">
 
         <!-- 1. 4-Button Marker Toolbar Card -->
@@ -1191,28 +1533,24 @@
 
           <!-- 4 Main Mark Categories -->
           <div class="mark-grid-4">
-            <!-- 1. Client Home -->
             <button type="button" id="btnMarkHome" class="mark-btn active" onclick="handleMainMarkClick('CLIENT_HOME')">
               <span class="mark-icon" style="background: #0f766e;">H</span>
               <span class="mark-title">Client Home</span>
               <span id="subLabelHome" class="mark-sub">Client Name</span>
             </button>
 
-            <!-- 2. Poles ▾ -->
             <button type="button" id="btnMarkPoles" class="mark-btn" onclick="toggleSubDrawer('POLES')">
               <span class="mark-icon" style="background: #d97706;">P</span>
               <span class="mark-title">Poles &#9662;</span>
               <span id="subLabelPoles" class="mark-sub">Existing / New</span>
             </button>
 
-            <!-- 3. Manhole -->
             <button type="button" id="btnMarkManhole" class="mark-btn" onclick="handleMainMarkClick('MANHOLE')">
               <span class="mark-icon" style="background: #7c3aed;">M</span>
               <span class="mark-title">Manhole</span>
               <span class="mark-sub">Auto #</span>
             </button>
 
-            <!-- 4. Pick Point ▾ -->
             <button type="button" id="btnMarkPick" class="mark-btn" onclick="toggleSubDrawer('PICK')">
               <span class="mark-icon" style="background: #2563eb;">PP</span>
               <span class="mark-title">Pick Point &#9662;</span>
@@ -1261,27 +1599,23 @@
           </div>
         </div>
 
-        <!-- 2. EXPLICIT NON-COLLAPSIBLE SATELLITE MAP WRAPPER (Directly between Toolbar & Summary) -->
+        <!-- 2. NON-COLLAPSIBLE SATELLITE MAP WRAPPER -->
         <div id="surveyMapWrapper">
           <div id="surveyMap"></div>
 
-          <!-- Loading Mask while Leaflet / Fallback CDN initializes -->
           <div id="mapInitMask" class="map-loading-mask hidden">
             <span id="mapInitText">Loading satellite map...</span>
           </div>
 
-          <!-- Top-Left Active Tool Indicator -->
           <div class="map-active-pill">
             <span id="mapActiveSwatch" class="dot-swatch" style="background: #0f766e;"></span>
             <span id="mapActiveLabel">Client Home — Tap map</span>
           </div>
 
-          <!-- Top-Right Fullscreen Expand / Exit Button -->
           <button type="button" id="fullscreenMapBtn" class="map-fs-btn" onclick="toggleSurveyFullscreen()">
             &#9974; Expand
           </button>
 
-          <!-- Bottom-Right Floating Map Controls -->
           <div class="map-float-controls">
             <button type="button" id="satelliteToggleBtn" class="map-ctrl-btn" onclick="toggleSatelliteProvider()">
               Satellite: Google
@@ -1294,7 +1628,6 @@
             </button>
           </div>
 
-          <!-- Compact Quick-Tool Switcher Visible When Map is Fullscreen -->
           <div class="fs-quick-bar">
             <button type="button" id="fsBtnHome" class="fs-mini-tool active" onclick="handleMainMarkClick('CLIENT_HOME')">Home</button>
             <button type="button" id="fsBtnEP" class="fs-mini-tool" onclick="selectSubOption('EXISTING_POLE')">Ex. Pole</button>
@@ -1304,7 +1637,7 @@
           </div>
         </div>
 
-        <!-- 3. Total Route Distance Summary, Ordered Marks List & Clean KML Export Card -->
+        <!-- 3. Route Distance Summary & KML Export -->
         <div class="survey-summary-card">
           <div class="summary-2col">
             <div class="summary-stat-box">
@@ -1317,27 +1650,22 @@
             </div>
           </div>
 
-          <!-- Collapsible Compact Ordered List of Placed Marks -->
           <button type="button" class="marks-collapse-toggle" onclick="togglePlacedMarksList()">
             <span id="placedMarksToggleLabel">Placed Marks (0)</span>
             <span id="placedMarksChevron">&#9662;</span>
           </button>
           <div id="placedMarksList" class="marks-ordered-list hidden"></div>
 
-          <!-- Clean 1-Tap KML Download Button -->
           <button type="button" id="downloadKmlBtn" class="btn btn-outline-teal" style="margin-top: 6px;" onclick="downloadSurveyKml()">
             Download Client.kml
           </button>
 
-          <!-- Conditional File-Only Native Share Button (Shown ONLY if navigator.canShare({ files }) supports .kml) -->
           <button type="button" id="shareFileBtn" class="btn btn-secondary hidden" onclick="shareKmlFileOnly()">
             Share File...
           </button>
 
-          <!-- Green Download Tip Banner -->
           <div id="kmlDownloadTip" class="ok-tip-box hidden"></div>
 
-          <!-- Handoff to Step 2 Materials -->
           <button type="button" class="btn btn-primary" onclick="proceedToMaterialsStep()">
             Proceed to Material Submission &rarr;
           </button>
@@ -1385,7 +1713,7 @@
           <div id="woHint" class="wo-hint">Starts with RITM or MTNFTT</div>
         </div>
 
-        <!-- Captured Coordinates Card (Auto-filled from Survey Client Home pin or Phone GPS) -->
+        <!-- Captured Coordinates Card -->
         <div class="gps-coords-card">
           <div class="gps-coords-top">
             <div>
@@ -1461,18 +1789,163 @@
           <textarea id="remarks" rows="3" placeholder="Add any installation notes..."></textarea>
         </div>
 
-        <button type="button" id="submitBtn" class="btn btn-primary" onclick="handleSubmit()">Submit Report</button>
+        <button type="button" id="submitBtn" class="btn btn-primary" onclick="handleSubmit()">Submit Materials Report</button>
         <button type="button" id="backBtn" class="btn btn-secondary" onclick="goToStep1()">Back to Material Selection</button>
       </div>
 
     </div>
 
-    <!-- ==================== SUBMISSION SUCCESS VIEW ==================== -->
+    <!-- ==================== MATERIALS SUBMISSION SUCCESS HANDOFF VIEW ==================== -->
     <div id="successView" class="status-view hidden">
-      <h2 style="color: var(--primary); margin-top: 0;">Report Submitted</h2>
-      <p id="successMsg" style="color: var(--muted); font-size: 0.95rem;"></p>
-      <button type="button" class="btn btn-primary" onclick="resetForm()">Submit Another Report</button>
+      <h2 style="color: var(--primary); margin: 0 0 6px;">Materials Report Submitted</h2>
+      <p id="successMsg" style="color: var(--muted); font-size: 0.92rem; margin: 0 0 14px;"></p>
+
+      <button type="button" id="proceedPreactBtn" class="btn btn-primary" onclick="navigateToStep('PREACTIVATE')">
+        Proceed to Preactivation &rarr;
+      </button>
+      <button type="button" class="btn btn-secondary" onclick="resetForm()">
+        Start New Job (Reset All)
+      </button>
     </div>
+
+    <!-- ==================== STEP 4: HC PREACTIVATION ==================== -->
+    <div id="stepPreactivateView" class="hidden">
+
+      <div id="preactSyncBanner" class="sync-banner hidden"></div>
+
+      <div class="preact-gps-strip" id="preactGpsStrip">
+        <div class="preact-gps-meta">
+          <span class="preact-gps-title" id="preactGpsTitle">Acquiring Phone GPS...</span>
+          <span class="preact-gps-coords" id="preactGpsCoords">Used automatically as Pick Point fallback</span>
+        </div>
+        <button type="button" class="mini-btn" onclick="refreshPreactGps()">Refresh GPS</button>
+      </div>
+
+      <form id="preactivationForm" onsubmit="handlePreactivationSubmit(event)" novalidate>
+        <div class="field">
+          <label for="preactClientInput">Client Name <span class="opt-tag">(Synced)</span></label>
+          <input
+            type="text"
+            id="preactClientInput"
+            placeholder="Optional client name reference"
+            autocomplete="off"
+            oninput="syncClientFromPreact(this.value)"
+          >
+        </div>
+
+        <div class="field">
+          <label for="preactWorkOrderInput">MTN Work Order Number <span class="req">*</span></label>
+          <input
+            type="text"
+            id="preactWorkOrderInput"
+            placeholder="e.g. MTNFTTH48985332 or MTNFTTO73419334"
+            style="text-transform: uppercase;"
+            autocomplete="off"
+            spellcheck="false"
+            oninput="syncWorkOrderFromPreact(this)"
+          >
+          <div class="helper-text">Automatically detects current portal stage and skips completed steps.</div>
+        </div>
+
+        <div class="field">
+          <label for="preactPickPointInput">Pick Point Coordinates (FAT / Sub-box / JB) <span class="opt-tag">(Auto-fallback: Phone GPS)</span></label>
+          <div class="input-row">
+            <input
+              type="text"
+              id="preactPickPointInput"
+              placeholder="Leave blank to use Phone GPS"
+              autocomplete="off"
+              oninput="preactState.pickManuallyEdited = true"
+            >
+            <button type="button" class="mini-btn" onclick="fillPreactPickWithGps()">Use GPS</button>
+          </div>
+          <div id="preactPickHelper" class="helper-text">Populates <strong>Point of Presence</strong> if Survey Submission is required.</div>
+        </div>
+
+        <div class="field">
+          <label for="preactDistanceInput">Survey Route Distance (meters) <span class="opt-tag">(Optional)</span></label>
+          <input
+            type="number"
+            id="preactDistanceInput"
+            min="1"
+            max="3000"
+            step="1"
+            placeholder="Leave blank for 120m default cable"
+            inputmode="numeric"
+            oninput="preactState.distManuallyEdited = true; updatePreactCablePreview()"
+          >
+          <div class="helper-pill" id="preactCablePreviewPill">Survey &amp; BOQ Cable Length: 120 m (Default)</div>
+        </div>
+
+        <div class="field">
+          <label>New Pole Used?</label>
+          <div class="seg-group">
+            <button type="button" class="seg-btn active" id="preactPoleNoBtn" onclick="setPreactNewPoleMode(false, true)">No (0 Homes Passed)</button>
+            <button type="button" class="seg-btn" id="preactPoleYesBtn" onclick="setPreactNewPoleMode(true, true)">Yes (1-3 Homes)</button>
+          </div>
+          <div class="homes-subpicker" id="preactHomesSubpicker">
+            <label style="margin-bottom:4px;">Select Homes Passed for Survey:</label>
+            <div class="homes-btns" id="preactHomesBtns">
+              <button type="button" class="seg-btn" data-homes="1" onclick="selectPreactHomesPassed(1)">1 Home</button>
+              <button type="button" class="seg-btn active" data-homes="2" onclick="selectPreactHomesPassed(2)">2 Homes</button>
+              <button type="button" class="seg-btn" data-homes="3" onclick="selectPreactHomesPassed(3)">3 Homes</button>
+            </div>
+          </div>
+        </div>
+
+        <label class="checkbox-row" for="usePhoneForClientChk">
+          <input type="checkbox" id="usePhoneForClientChk">
+          <span class="checkbox-label">
+            Override Client Location (Stage 1) with Captured GPS
+            <small id="preactClientOverrideHint">Check only if at client premises (or using surveyed Client Home pin). Otherwise existing portal client coordinates are kept.</small>
+          </span>
+        </label>
+
+        <button type="submit" class="btn btn-primary" id="preactSubmitBtn" style="margin-top: 4px;">
+          Run Preactivation &rarr;
+        </button>
+      </form>
+
+      <!-- Live 4-Stage Progress Checklist -->
+      <div class="tracker-card" id="preactTrackerCard">
+        <div class="tracker-header">
+          <span class="tracker-wo" id="preactTrackerWo">MTNFTTH00000000</span>
+          <span class="status-badge badge-queued" id="preactTrackerBadge">QUEUED</span>
+        </div>
+
+        <ul class="stage-list">
+          <li class="stage-item" id="stageRow_loc">
+            <span class="stage-left"><span class="stage-dot" id="stageDot_loc">1</span>Location Confirmation</span>
+            <span class="stage-state-label" id="stageLabel_loc">Waiting</span>
+          </li>
+          <li class="stage-item" id="stageRow_appt">
+            <span class="stage-left"><span class="stage-dot" id="stageDot_appt">2</span>Appointment (Set &amp; Close)</span>
+            <span class="stage-state-label" id="stageLabel_appt">Waiting</span>
+          </li>
+          <li class="stage-item" id="stageRow_survey">
+            <span class="stage-left"><span class="stage-dot" id="stageDot_survey">3</span>Survey Submission</span>
+            <span class="stage-state-label" id="stageLabel_survey">Waiting</span>
+          </li>
+          <li class="stage-item" id="stageRow_boq">
+            <span class="stage-left"><span class="stage-dot" id="stageDot_boq">4</span>Submit BOQ</span>
+            <span class="stage-state-label" id="stageLabel_boq">Waiting</span>
+          </li>
+        </ul>
+
+        <div class="tracker-msg" id="preactTrackerMsg">
+          Waiting for Office MTN Portal worker to claim request...
+        </div>
+
+        <button type="button" class="btn btn-outline-teal hidden" id="preactNewJobBtn" onclick="resetForm()">
+          Start New Job (Reset All)
+        </button>
+      </div>
+
+      <button type="button" class="btn btn-secondary" onclick="navigateToStep('MATERIALS')">
+        &larr; Back to Materials
+      </button>
+    </div>
+
   </div>
 
   <!-- ==================== BARCODE SCANNER MODAL ==================== -->
@@ -1504,8 +1977,10 @@
 
   <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
   <script>
-    // EXACT GOOGLE APPS SCRIPT "/exec" WEB APP URL
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwdxzZQjrtCcq-3mat6eu27N2G1a5z2Bfd9rIkEoNuE7VW_B4DXrr4-yXlVe6auCUmBdg/exec?action=materials';
+    // UNIFIED GOOGLE APPS SCRIPT "/exec" WEB APP ENDPOINTS
+    const BASE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwdxzZQjrtCcq-3mat6eu27N2G1a5z2Bfd9rIkEoNuE7VW_B4DXrr4-yXlVe6auCUmBdg/exec';
+    const MATERIALS_SCRIPT_URL = BASE_APPS_SCRIPT_URL + '?action=materials';
+    const LS_ACTIVE_JOB_KEY = 'hc_preact_active_job';
 
     /* ---------- Materials Portal State ---------- */
     let catalog = { materials: [], technicians: [], locations: [] };
@@ -1514,7 +1989,17 @@
     const quantities = {};
     let routerSerial = '';
     let html5QrScanner = null;
-    let activeStepName = 'SURVEY'; // 'SURVEY' | 'MATERIALS' | 'QUANTITIES' | 'SUCCESS'
+    let activeStepName = 'SURVEY'; // 'SURVEY' | 'MATERIALS' | 'QUANTITIES' | 'SUCCESS' | 'PREACTIVATE'
+
+    /* ---------- Preactivation State ---------- */
+    const preactState = {
+      newPoleUsed: false,
+      homesPassed: 2,
+      pollTimer: null,
+      pickManuallyEdited: false,
+      distManuallyEdited: false,
+      poleManuallyEdited: false
+    };
 
     /* ---------- Survey Map & GPS State ---------- */
     const KAMPALA_CENTER = { lat: 0.3476, lng: 32.5825, initialZoom: 16 };
@@ -1582,17 +2067,17 @@
       unlocked: false,
       fullscreen: false,
       marksListExpanded: false,
-      placementMode: 'TAP', // 'TAP' | 'GPS'
+      placementMode: 'TAP',
       activeMarkType: 'CLIENT_HOME',
       lastPoleSub: 'EXISTING_POLE',
       lastPickSub: 'FAT',
-      provider: 'GOOGLE', // 'GOOGLE' | 'ESRI'
-      liveGps: null, // { lat, lng, accuracy }
+      provider: 'GOOGLE',
+      liveGps: null,
       gpsWatchId: null,
       hasZoomedToGps: false,
       pendingHomeLatLng: null,
       totalMeters: 0,
-      marks: [] // [{ id, typeKey, label, lat, lng, marker }]
+      marks: []
     };
 
     let surveyMap = null;
@@ -1606,7 +2091,7 @@
     let mapResizeObserver = null;
     let leafletFallbackPromise = null;
 
-    /* ==================== SHARED HELPERS & TWO-WAY INPUT SYNC ==================== */
+    /* ==================== SHARED HELPERS & MULTI-STEP INPUT SYNC ==================== */
     function setTodayDate() {
       const now = new Date();
       const yyyy = now.getFullYear();
@@ -1656,20 +2141,39 @@
     }
 
     function getCurrentClientName() {
-      return (document.getElementById('clientName').value || document.getElementById('surveyClientName').value || '').trim();
+      return (
+        document.getElementById('clientName').value ||
+        document.getElementById('surveyClientName').value ||
+        document.getElementById('preactClientInput').value ||
+        ''
+      ).trim();
     }
 
     function getCurrentWorkOrder() {
-      return cleanWorkOrderString(document.getElementById('workOrder').value || document.getElementById('surveyWorkOrder').value || '');
+      return cleanWorkOrderString(
+        document.getElementById('workOrder').value ||
+        document.getElementById('surveyWorkOrder').value ||
+        document.getElementById('preactWorkOrderInput').value ||
+        ''
+      );
     }
 
     function syncClientFromSurvey(val) {
       document.getElementById('clientName').value = val;
+      document.getElementById('preactClientInput').value = val;
       refreshAllSurveyLabels();
       updateStepNavAvailability();
     }
 
     function syncClientFromMaterials(val) {
+      document.getElementById('surveyClientName').value = val;
+      document.getElementById('preactClientInput').value = val;
+      refreshAllSurveyLabels();
+      updateStepNavAvailability();
+    }
+
+    function syncClientFromPreact(val) {
+      document.getElementById('clientName').value = val;
       document.getElementById('surveyClientName').value = val;
       refreshAllSurveyLabels();
       updateStepNavAvailability();
@@ -1680,17 +2184,26 @@
       const matWo = document.getElementById('workOrder');
       matWo.value = el.value;
       handleWorkOrderInput(matWo, 'woHint', false);
+      document.getElementById('preactWorkOrderInput').value = el.value;
       refreshAllSurveyLabels();
       updateStepNavAvailability();
     }
 
+    function syncWorkOrderFromPreact(el) {
+      const cleaned = cleanWorkOrderString(el.value).slice(0, 15);
+      el.value = cleaned;
+      const matWo = document.getElementById('workOrder');
+      matWo.value = cleaned;
+      handleWorkOrderInput(matWo, 'woHint', true);
+    }
+
     function cleanWorkOrderString(raw) {
       return String(raw || '')
-        .replace(/[\s\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF*_~`]+/g, '')
+        .replace(/[\s​-‏‪-‮⁠-⁯﻿*_~`]+/g, '')
         .toUpperCase();
     }
 
-    function handleWorkOrderInput(el, hintId = 'woHint', syncBackToSurvey = false) {
+    function handleWorkOrderInput(el, hintId = 'woHint', syncOthers = false) {
       let val = cleanWorkOrderString(el.value);
 
       if (val.startsWith('RITM')) {
@@ -1733,11 +2246,15 @@
         }
       }
 
-      if (syncBackToSurvey) {
+      if (syncOthers) {
         const sWo = document.getElementById('surveyWorkOrder');
         if (sWo && sWo.value !== val) {
           sWo.value = val;
           handleWorkOrderInput(sWo, 'surveyWoHint', false);
+        }
+        const pWo = document.getElementById('preactWorkOrderInput');
+        if (pWo && pWo.value !== val) {
+          pWo.value = val;
         }
         refreshAllSurveyLabels();
         updateStepNavAvailability();
@@ -1746,6 +2263,10 @@
 
     function isValidWorkOrder(val) {
       return /^(RITM[A-Z0-9]{7}|MTNFTT[A-Z0-9]{9})$/.test(val);
+    }
+
+    function isValidMtnWorkOrder(val) {
+      return /^MTNFTT[HO]\d{7,10}$/.test(val);
     }
 
     function isMaterialsStepReady() {
@@ -1766,17 +2287,20 @@
       document.getElementById('tabBtnSurvey').classList.toggle('active', step === 'SURVEY');
       document.getElementById('tabBtnMaterials').classList.toggle('active', step === 'MATERIALS');
       document.getElementById('tabBtnQuantities').classList.toggle('active', step === 'QUANTITIES');
+      document.getElementById('tabBtnPreactivate').classList.toggle('active', step === 'PREACTIVATE');
       updateStepNavAvailability();
 
       const subtitle = document.getElementById('stepIndicator');
       if (step === 'SURVEY') {
-        subtitle.textContent = 'Step 1 of 3: Field Survey (Optional)';
+        subtitle.textContent = 'Step 1 of 4: Field Survey (Optional)';
       } else if (step === 'MATERIALS') {
-        subtitle.textContent = 'Step 2 of 3: Job Details & Material Selection';
+        subtitle.textContent = 'Step 2 of 4: Job Details & Material Selection';
       } else if (step === 'QUANTITIES') {
-        subtitle.textContent = 'Step 3 of 3: Enter Quantities & Submit';
+        subtitle.textContent = 'Step 3 of 4: Enter Quantities & Submit';
+      } else if (step === 'PREACTIVATE') {
+        subtitle.textContent = 'Step 4 of 4: Automated Office Preactivation';
       } else {
-        subtitle.textContent = 'Completed';
+        subtitle.textContent = 'Materials Submitted — Ready for Preactivation';
       }
     }
 
@@ -1788,10 +2312,12 @@
         toggleSurveyFullscreen(false);
       }
 
+      document.getElementById('stepSurveyView').classList.add('hidden');
+      document.getElementById('materialsPortalWrapper').classList.add('hidden');
       document.getElementById('successView').classList.add('hidden');
+      document.getElementById('stepPreactivateView').classList.add('hidden');
 
       if (step === 'SURVEY') {
-        document.getElementById('materialsPortalWrapper').classList.add('hidden');
         document.getElementById('stepSurveyView').classList.remove('hidden');
         setStepHeaderUI('SURVEY');
         if (surveyState.unlocked && surveyMap) {
@@ -1801,7 +2327,6 @@
       }
 
       if (step === 'MATERIALS') {
-        document.getElementById('stepSurveyView').classList.add('hidden');
         document.getElementById('materialsPortalWrapper').classList.remove('hidden');
         document.getElementById('step2View').classList.add('hidden');
         if (catalogLoaded) {
@@ -1813,6 +2338,19 @@
           requestHighAccuracyGps(false);
         }
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (step === 'PREACTIVATE') {
+        document.getElementById('stepPreactivateView').classList.remove('hidden');
+        hydratePreactivationFromSession();
+        setStepHeaderUI('PREACTIVATE');
+        if (!surveyState.liveGps) {
+          requestHighAccuracyGps(false);
+        } else {
+          syncPreactGpsStrip();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
 
@@ -1821,7 +2359,7 @@
       navigateToStep('MATERIALS');
     }
 
-    /* ==================== CRITICAL FIX 1: DYNAMIC LEAFLET FALLBACK LOADER ==================== */
+    /* ==================== DYNAMIC LEAFLET FALLBACK LOADER ==================== */
     function ensureLeafletLoaded() {
       if (typeof window.L !== 'undefined' && typeof window.L.map === 'function') {
         return Promise.resolve();
@@ -1831,13 +2369,11 @@
       }
 
       leafletFallbackPromise = new Promise((resolve, reject) => {
-        // Inject fallback CSS from cdnjs
         const fallbackCss = document.createElement('link');
         fallbackCss.rel = 'stylesheet';
         fallbackCss.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
         document.head.appendChild(fallbackCss);
 
-        // Inject fallback JS from cdnjs
         const fallbackJs = document.createElement('script');
         fallbackJs.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
         fallbackJs.onload = () => {
@@ -1856,7 +2392,7 @@
       return leafletFallbackPromise;
     }
 
-    /* ==================== CRITICAL FIX 2 & 3: POST-UNHIDE MAP INIT & RESIZE OBSERVER ==================== */
+    /* ==================== POST-UNHIDE MAP INIT & RESIZE OBSERVER ==================== */
     function scheduleMapInvalidate() {
       if (!surveyMap) return;
       requestAnimationFrame(() => {
@@ -1888,13 +2424,13 @@
         return;
       }
 
-      // Sync to Step 2 inputs
       document.getElementById('clientName').value = cVal;
+      document.getElementById('preactClientInput').value = cVal;
       const matWo = document.getElementById('workOrder');
       matWo.value = wVal;
       handleWorkOrderInput(matWo, 'woHint', false);
+      document.getElementById('preactWorkOrderInput').value = wVal;
 
-      // Unhide #surveyWorkspace BEFORE initializing L.map so container dimensions are non-zero
       surveyState.unlocked = true;
       document.getElementById('surveySetupCard').classList.add('hidden');
       document.getElementById('surveyCompactBar').classList.remove('hidden');
@@ -1957,7 +2493,6 @@
         minZoom: 4
       }).setView([KAMPALA_CENTER.lat, KAMPALA_CENTER.lng], KAMPALA_CENTER.initialZoom);
 
-      // Primary High-Resolution Satellite Layer: Google Hybrid (rooftops + street labels)
       googleHybridLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
         subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
         maxZoom: 21,
@@ -1965,14 +2500,12 @@
         attribution: '&copy; Google Hybrid'
       }).addTo(surveyMap);
 
-      // Secondary Fallback Satellite Layer: Esri World Imagery
       esriImageryLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 21,
         maxNativeZoom: 19,
         attribution: '&copy; Esri World Imagery'
       });
 
-      // High-contrast route polylines (white halo + primary teal route line)
       routeHaloLine = L.polyline([], {
         color: '#ffffff',
         weight: 6.5,
@@ -1990,7 +2523,6 @@
         lineJoin: 'round'
       }).addTo(surveyMap);
 
-      // Map Click Handler for Tap Map Mode
       surveyMap.on('click', (ev) => {
         closeSubDrawers();
         if (surveyState.placementMode === 'TAP') {
@@ -1998,7 +2530,6 @@
         }
       });
 
-      // Attach ResizeObserver to #surveyMap so any container resize triggers invalidateSize()
       const mapEl = document.getElementById('surveyMap');
       if (typeof ResizeObserver !== 'undefined' && mapEl) {
         mapResizeObserver = new ResizeObserver(() => {
@@ -2043,22 +2574,33 @@
       }
     }
 
-    /* ==================== HIGH-ACCURACY GPS LOCK & SYNC ==================== */
+    /* ==================== HIGH-ACCURACY GPS LOCK & SHARED SYNC ==================== */
     function requestHighAccuracyGps(zoomTo19) {
       const dot = document.getElementById('gpsStatusDot');
       const badge = document.getElementById('gpsAccuracyBadge');
       const matStatus = document.getElementById('matGpsStatusText');
+      const preStrip = document.getElementById('preactGpsStrip');
+      const preTitle = document.getElementById('preactGpsTitle');
+      const preCoords = document.getElementById('preactGpsCoords');
 
       if (!navigator.geolocation) {
         if (dot) dot.style.background = '#b91c1c';
         if (badge) badge.textContent = 'GPS unsupported';
         if (matStatus) matStatus.textContent = 'Geolocation not supported on this browser.';
+        if (preStrip) preStrip.className = 'preact-gps-strip err';
+        if (preTitle) preTitle.textContent = 'Geolocation Not Supported';
+        if (preCoords) preCoords.textContent = 'Enter Pick Point coordinates manually below.';
         return;
       }
 
       if (dot) dot.style.background = '#f59e0b';
       if (badge) badge.textContent = 'Locking GPS...';
       if (matStatus && !surveyState.liveGps) matStatus.textContent = 'Acquiring high-accuracy GPS...';
+      if (!surveyState.liveGps && preTitle) {
+        preStrip.className = 'preact-gps-strip';
+        preTitle.textContent = 'Acquiring Phone GPS...';
+        preCoords.textContent = 'Please allow location access if prompted';
+      }
 
       navigator.geolocation.getCurrentPosition(
         (pos) => {
@@ -2074,6 +2616,11 @@
           if (badge) badge.textContent = 'GPS blocked';
           if (matStatus && !surveyState.liveGps) {
             matStatus.textContent = 'GPS unavailable (' + err.message + '). You may type coordinates or retry.';
+          }
+          if (!surveyState.liveGps && preStrip) {
+            preStrip.className = 'preact-gps-strip warn';
+            preTitle.textContent = 'Phone GPS Unavailable';
+            preCoords.textContent = 'Tap Refresh GPS or enter Pick Point lat, lng manually.';
           }
           if (zoomTo19) {
             showToast('Could not lock GPS — check Location permission');
@@ -2149,22 +2696,35 @@
       }
 
       syncCoordinatesIntoMaterialsInputs();
+      syncPreactGpsStrip();
     }
 
     function getBestJobCoordinates() {
       const homeMark = surveyState.marks.find((m) => m.typeKey === 'CLIENT_HOME');
       if (homeMark) {
         return {
-          lat: homeMark.lat.toFixed(6),
-          lng: homeMark.lng.toFixed(6),
+          lat: homeMark.lat.toFixed(7),
+          lng: homeMark.lng.toFixed(7),
           accuracy: surveyState.liveGps ? Math.round(surveyState.liveGps.accuracy) : '',
           source: 'Survey Client Home Pin'
         };
       }
+      const matLat = document.getElementById('latitude').value.trim();
+      const matLng = document.getElementById('longitude').value.trim();
+      if (matLat && matLng && Number.isFinite(Number(matLat)) && Number.isFinite(Number(matLng))) {
+        return {
+          lat: Number(matLat).toFixed(7),
+          lng: Number(matLng).toFixed(7),
+          accuracy: surveyState.liveGps ? Math.round(surveyState.liveGps.accuracy) : '',
+          source: surveyState.liveGps
+            ? `Live Phone GPS (±${Math.round(surveyState.liveGps.accuracy)}m)`
+            : 'Materials GPS Fields'
+        };
+      }
       if (surveyState.liveGps) {
         return {
-          lat: surveyState.liveGps.lat.toFixed(6),
-          lng: surveyState.liveGps.lng.toFixed(6),
+          lat: surveyState.liveGps.lat.toFixed(7),
+          lng: surveyState.liveGps.lng.toFixed(7),
           accuracy: Math.round(surveyState.liveGps.accuracy),
           source: `Live Phone GPS (±${Math.round(surveyState.liveGps.accuracy)}m)`
         };
@@ -2173,22 +2733,30 @@
     }
 
     function syncCoordinatesIntoMaterialsInputs() {
-      const best = getBestJobCoordinates();
+      const homeMark = surveyState.marks.find((m) => m.typeKey === 'CLIENT_HOME');
       const latInput = document.getElementById('latitude');
       const lngInput = document.getElementById('longitude');
       const statusEl = document.getElementById('matGpsStatusText');
 
-      if (!best) return;
-
-      // Always keep synced with Client Home pin if placed, or populate empty GPS fields automatically
-      const hasHomePin = surveyState.marks.some((m) => m.typeKey === 'CLIENT_HOME');
-      if (hasHomePin || (!latInput.value && !lngInput.value)) {
-        latInput.value = best.lat;
-        lngInput.value = best.lng;
+      if (homeMark) {
+        latInput.value = homeMark.lat.toFixed(6);
+        lngInput.value = homeMark.lng.toFixed(6);
+        if (statusEl) {
+          statusEl.textContent = 'Source: Survey Client Home Pin';
+          statusEl.style.color = 'var(--ok)';
+        }
+        return;
       }
-      if (statusEl) {
-        statusEl.textContent = `Source: ${best.source}`;
-        statusEl.style.color = 'var(--ok)';
+
+      if (surveyState.liveGps) {
+        if (!latInput.value && !lngInput.value) {
+          latInput.value = surveyState.liveGps.lat.toFixed(6);
+          lngInput.value = surveyState.liveGps.lng.toFixed(6);
+        }
+        if (statusEl) {
+          statusEl.textContent = `Source: Live Phone GPS (±${Math.round(surveyState.liveGps.accuracy)}m)`;
+          statusEl.style.color = 'var(--ok)';
+        }
       }
     }
 
@@ -2217,6 +2785,7 @@
           lngInput.value = pos.coords.longitude.toFixed(6);
           statusEl.textContent = `Locked Phone GPS (±${Math.round(pos.coords.accuracy)}m accuracy)`;
           statusEl.style.color = 'var(--ok)';
+          syncPreactGpsStrip();
         },
         (err) => {
           statusEl.textContent = 'GPS refresh failed: ' + err.message;
@@ -2313,7 +2882,6 @@
       const def = MARK_DEFS[t];
       const clientLabel = getCurrentClientName() || 'Client Home';
 
-      // Main 4 buttons active states & subtitles
       document.getElementById('btnMarkHome').classList.toggle('active', t === 'CLIENT_HOME');
       document.getElementById('btnMarkPoles').classList.toggle('active', t === 'EXISTING_POLE' || t === 'NEW_POLE');
       document.getElementById('btnMarkManhole').classList.toggle('active', t === 'MANHOLE');
@@ -2323,14 +2891,12 @@
       document.getElementById('subLabelPoles').textContent = MARK_DEFS[surveyState.lastPoleSub].categoryLabel;
       document.getElementById('subLabelPick').textContent = MARK_DEFS[surveyState.lastPickSub].categoryLabel;
 
-      // Sub-choice button highlight
       document.getElementById('subBtnExistingPole').classList.toggle('selected', t === 'EXISTING_POLE');
       document.getElementById('subBtnNewPole').classList.toggle('selected', t === 'NEW_POLE');
       document.getElementById('subBtnFat').classList.toggle('selected', t === 'FAT');
       document.getElementById('subBtnSubBox').classList.toggle('selected', t === 'SUB_BOX');
       document.getElementById('subBtnJb').classList.toggle('selected', t === 'JB');
 
-      // Fullscreen mini-bar sync
       document.getElementById('fsBtnHome').classList.toggle('active', t === 'CLIENT_HOME');
       document.getElementById('fsBtnEP').classList.toggle('active', t === 'EXISTING_POLE');
       document.getElementById('fsBtnNP').classList.toggle('active', t === 'NEW_POLE');
@@ -2340,7 +2906,6 @@
       fsPickEl.classList.toggle('active', isPick);
       fsPickEl.textContent = isPick ? def.categoryLabel : MARK_DEFS[surveyState.lastPickSub].categoryLabel;
 
-      // Floating top-left pill inside map
       document.getElementById('mapActiveSwatch').style.background = def.color;
       const displayTitle = t === 'CLIENT_HOME' ? `${clientLabel} (Home)` : def.categoryLabel;
       const actionPrompt = surveyState.placementMode === 'TAP' ? 'Tap map' : 'Tap button for GPS';
@@ -2466,10 +3031,6 @@
       document.getElementById('kmlDownloadTip').classList.add('hidden');
     }
 
-    /**
-     * Ensures Client Home ALWAYS displays the exact Client Name, while Poles, Manholes,
-     * and Pick Points auto-number cleanly (EP-1, NP-1, MH-1, FAT-1, Sub-box-1, JB-1).
-     */
     function refreshAllSurveyLabels() {
       const cName = getCurrentClientName() || 'Client';
       const wOrder = getCurrentWorkOrder() || '';
@@ -2633,7 +3194,7 @@
     function getClientKmlFilename() {
       const raw = getCurrentClientName() || 'Client Survey';
       const cleaned = raw
-        .replace(/[<>:"/\\|?*\x00-\x1F]+/g, ' ')
+        .replace(/[<>:"/\|?* -]+/g, ' ')
         .replace(/\s+/g, ' ')
         .trim()
         .replace(/^\.+|\.+$/g, '');
@@ -2657,7 +3218,6 @@
 
       const placemarksXml = surveyState.marks.map((m, idx) => {
         const def = MARK_DEFS[m.typeKey];
-        // Client Home <Placemark><name> is strictly the exact Client Name
         const placemarkName = m.typeKey === 'CLIENT_HOME' ? cName : m.label;
         let spanNote = 'Route origin';
         if (idx > 0) {
@@ -2756,11 +3316,10 @@
         const kmlFile = new File([generateSurveyKmlXml()], getClientKmlFilename(), {
           type: 'application/vnd.google-earth.kml+xml'
         });
-        // Strictly share ONLY { files: [kmlFile] } with zero summary text and zero redirects
         await navigator.share({ files: [kmlFile] });
       } catch (err) {
         if (err && err.name === 'AbortError') return;
-        showError('Direct file sharing is blocked by this browser. Use the Download KML button above.');
+        showError('Direct file sharing is blocked by this browser. Use the Download KML button below.');
       }
     }
 
@@ -2864,7 +3423,7 @@
 
     function cleanSerialString(raw) {
       return String(raw || '')
-        .replace(/[\s\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]+/g, '')
+        .replace(/[\s​-‏‪-‮⁠-⁯﻿]+/g, '')
         .toUpperCase()
         .replace(/^SN[:\-]*/i, '');
     }
@@ -2873,6 +3432,8 @@
       showError('');
 
       document.getElementById('stepSurveyView').classList.add('hidden');
+      document.getElementById('stepPreactivateView').classList.add('hidden');
+      document.getElementById('successView').classList.add('hidden');
       document.getElementById('materialsPortalWrapper').classList.remove('hidden');
 
       const clientVal = document.getElementById('clientName').value.trim();
@@ -3001,7 +3562,6 @@
         qtyContainer.appendChild(note);
       }
 
-      // Show subtle helper chip to insert surveyed route details if a survey was plotted
       const chipBtn = document.getElementById('insertSurveyRemarksChip');
       if (surveyState.marks.length >= 2) {
         chipBtn.textContent = `+ Insert Survey Summary (${surveyState.totalMeters.toFixed(1)} m)`;
@@ -3129,7 +3689,7 @@
       }
     }
 
-    /* ---------- Submit Materials & Coordinates Report ---------- */
+    /* ---------- Submit Materials & Offer Preactivation Handoff ---------- */
     async function handleSubmit() {
       showError('');
       const controls = document.querySelectorAll('#quantitiesContainer [data-mat-id]');
@@ -3209,7 +3769,7 @@
       submitBtn.textContent = 'Submitting Report...';
 
       try {
-        const response = await fetch(APPS_SCRIPT_URL, {
+        const response = await fetch(MATERIALS_SCRIPT_URL, {
           method: 'POST',
           redirect: 'follow',
           credentials: 'omit',
@@ -3231,18 +3791,371 @@
         } else {
           msgEl.textContent = 'Saved to Google Sheets, but WhatsApp notification failed: ' + res.whatsappError;
         }
+
+        const preBtn = document.getElementById('proceedPreactBtn');
+        if (woVal.startsWith('MTNFTT')) {
+          preBtn.classList.remove('hidden');
+          preBtn.innerHTML = `Proceed to Preactivation (${escapeHtml(woVal)}) &rarr;`;
+        } else {
+          preBtn.classList.add('hidden');
+        }
+
         document.getElementById('successView').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (err) {
         showError('Submission failed: ' + err.message);
       } finally {
         submitBtn.disabled = false;
         backBtn.disabled = false;
-        submitBtn.textContent = 'Submit Report';
+        submitBtn.textContent = 'Submit Materials Report';
       }
     }
 
-    /* ---------- Clean Reset Across Both Survey & Materials ---------- */
+    /* ==================== STEP 4: PREACTIVATION LOGIC & DATA CARRY-OVER ==================== */
+    function syncPreactGpsStrip() {
+      const strip = document.getElementById('preactGpsStrip');
+      const title = document.getElementById('preactGpsTitle');
+      const coords = document.getElementById('preactGpsCoords');
+      if (!strip || !title || !coords) return;
+
+      if (surveyState.liveGps) {
+        const acc = Math.max(1, Math.round(surveyState.liveGps.accuracy || 0));
+        const lat = surveyState.liveGps.lat.toFixed(7);
+        const lng = surveyState.liveGps.lng.toFixed(7);
+        strip.className = 'preact-gps-strip';
+        title.textContent = `Phone GPS Ready (±${acc}m)`;
+        coords.textContent = `${lat}, ${lng} (Active fallback)`;
+      }
+    }
+
+    function refreshPreactGps() {
+      requestHighAccuracyGps(false);
+    }
+
+    function detectMaterialPoleSelected() {
+      for (const id of selectedIds) {
+        const mat = catalog.materials.find((m) => m.id === id);
+        if (mat) {
+          const lbl = mat.label.toLowerCase();
+          if (/pole/.test(lbl) && !/bracket|clamp|strap|hook|band/.test(lbl)) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function hydratePreactivationFromSession() {
+      const cName = getCurrentClientName();
+      const wOrder = getCurrentWorkOrder();
+
+      if (cName) {
+        document.getElementById('preactClientInput').value = cName;
+      }
+      if (wOrder) {
+        document.getElementById('preactWorkOrderInput').value = wOrder;
+      }
+
+      const syncedNotes = [];
+
+      // 1. Auto-fill Pick Point from Survey FAT / Sub-box / JB pin if not manually edited
+      const pickMark = surveyState.marks.find((m) => ['FAT', 'SUB_BOX', 'JB'].includes(m.typeKey));
+      const pickInput = document.getElementById('preactPickPointInput');
+      const pickHelper = document.getElementById('preactPickHelper');
+
+      if (!preactState.pickManuallyEdited && pickMark) {
+        pickInput.value = `${pickMark.lat.toFixed(7)}, ${pickMark.lng.toFixed(7)}`;
+        pickHelper.innerHTML = `Auto-filled from Survey <strong>${escapeHtml(pickMark.label)}</strong> pin.`;
+        syncedNotes.push(`Pick Point (${pickMark.label})`);
+      } else if (!pickInput.value) {
+        pickHelper.innerHTML = 'Populates <strong>Point of Presence</strong> if Survey Submission is required.';
+      }
+
+      // 2. Auto-fill Survey Route Distance if plotted in Step 1 and not manually edited
+      const distInput = document.getElementById('preactDistanceInput');
+      if (!preactState.distManuallyEdited && surveyState.marks.length >= 2 && surveyState.totalMeters > 0) {
+        const roundedM = Math.max(1, Math.round(surveyState.totalMeters));
+        distInput.value = String(roundedM);
+        syncedNotes.push(`Route Distance (${roundedM}m)`);
+      }
+      updatePreactCablePreview();
+
+      // 3. Auto-detect New Pole from Survey NP marks or Materials checklist
+      const surveyNpCount = surveyState.marks.filter((m) => m.typeKey === 'NEW_POLE').length;
+      const matHasPole = detectMaterialPoleSelected();
+      if (!preactState.poleManuallyEdited && (surveyNpCount > 0 || matHasPole)) {
+        setPreactNewPoleMode(true, false);
+        syncedNotes.push(surveyNpCount > 0 ? `${surveyNpCount} New Pole(s)` : 'Pole Material');
+      }
+
+      // 4. Update Stage 1 Client Override description with best available coordinate source
+      const bestCoords = getBestJobCoordinates();
+      const overrideHint = document.getElementById('preactClientOverrideHint');
+      if (bestCoords) {
+        overrideHint.textContent = `Uses ${bestCoords.source} (${bestCoords.lat}, ${bestCoords.lng}) if checked. Leave unchecked to keep existing portal client coordinates.`;
+      } else {
+        overrideHint.textContent = 'Check only if standing at the client premises. Otherwise existing portal client coordinates are kept.';
+      }
+
+      // 5. Show summary banner if fields were carried over from Survey / Materials
+      const syncBanner = document.getElementById('preactSyncBanner');
+      if (cName || wOrder || syncedNotes.length > 0) {
+        const parts = [];
+        if (wOrder) parts.push(`WO: ${wOrder}`);
+        if (syncedNotes.length > 0) parts.push(syncedNotes.join(' · '));
+        syncBanner.textContent = `Carried over: ${parts.join(' | ')}`;
+        syncBanner.classList.remove('hidden');
+      } else {
+        syncBanner.classList.add('hidden');
+      }
+
+      syncPreactGpsStrip();
+    }
+
+    function fillPreactPickWithGps() {
+      showError('');
+      if (surveyState.liveGps) {
+        document.getElementById('preactPickPointInput').value =
+          `${surveyState.liveGps.lat.toFixed(7)}, ${surveyState.liveGps.lng.toFixed(7)}`;
+        preactState.pickManuallyEdited = true;
+      } else {
+        showError('Phone GPS is not acquired yet — tap Refresh GPS first.');
+      }
+    }
+
+    function updatePreactCablePreview() {
+      const raw = document.getElementById('preactDistanceInput').value.trim();
+      const pill = document.getElementById('preactCablePreviewPill');
+      if (raw && Number(raw) > 0) {
+        const dist = Math.round(Number(raw));
+        const cable = dist + 30;
+        pill.textContent = `Survey & BOQ Cable Length: ${cable} m (${dist}m + 30m)`;
+      } else {
+        pill.textContent = 'Survey & BOQ Cable Length: 120 m (Default)';
+      }
+    }
+
+    function setPreactNewPoleMode(enabled, manual) {
+      if (manual) preactState.poleManuallyEdited = true;
+      preactState.newPoleUsed = enabled;
+      document.getElementById('preactPoleNoBtn').classList.toggle('active', !enabled);
+      document.getElementById('preactPoleYesBtn').classList.toggle('active', enabled);
+      document.getElementById('preactHomesSubpicker').classList.toggle('show', enabled);
+    }
+
+    function selectPreactHomesPassed(num) {
+      preactState.homesPassed = Number(num) || 2;
+      document.querySelectorAll('#preactHomesBtns .seg-btn').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.homes) === preactState.homesPassed);
+      });
+    }
+
+    function parseCoordPair(str) {
+      if (!str) return null;
+      const parts = str.split(',').map((s) => s.trim());
+      if (parts.length !== 2) return null;
+      const lat = Number(parts[0]);
+      const lng = Number(parts[1]);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+      if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+      return `${lat.toFixed(7)}, ${lng.toFixed(7)}`;
+    }
+
+    function renderPreactStageRow(key, num, stateStr) {
+      const row = document.getElementById(`stageRow_${key}`);
+      const dot = document.getElementById(`stageDot_${key}`);
+      const lbl = document.getElementById(`stageLabel_${key}`);
+
+      row.className = 'stage-item';
+      const st = (stateStr || 'WAITING').toUpperCase();
+
+      if (st === 'RUNNING') {
+        row.classList.add('running');
+        dot.textContent = '…';
+        lbl.textContent = 'Submitting...';
+      } else if (st === 'DONE') {
+        row.classList.add('done');
+        dot.textContent = '✓';
+        lbl.textContent = 'Submitted';
+      } else if (st === 'SKIPPED') {
+        row.classList.add('skipped');
+        dot.textContent = '↷';
+        lbl.textContent = 'Already Closed';
+      } else if (st === 'FAILED') {
+        row.classList.add('failed');
+        dot.textContent = '!';
+        lbl.textContent = 'Failed';
+      } else {
+        dot.textContent = String(num);
+        lbl.textContent = 'Waiting';
+      }
+    }
+
+    function updatePreactTrackerUI(wo, status, stages, message) {
+      document.getElementById('preactTrackerCard').classList.add('show');
+      document.getElementById('preactTrackerWo').textContent = wo;
+
+      const badge = document.getElementById('preactTrackerBadge');
+      const st = (status || 'QUEUED').toUpperCase();
+      badge.textContent = st;
+      badge.className = 'status-badge';
+      if (st === 'QUEUED') badge.classList.add('badge-queued');
+      else if (st === 'PROCESSING') badge.classList.add('badge-processing');
+      else if (st === 'COMPLETED') badge.classList.add('badge-completed');
+      else badge.classList.add('badge-error');
+
+      const s = stages || {};
+      renderPreactStageRow('loc', 1, s.loc);
+      renderPreactStageRow('appt', 2, s.appt);
+      renderPreactStageRow('survey', 3, s.survey);
+      renderPreactStageRow('boq', 4, s.boq);
+
+      const msgBox = document.getElementById('preactTrackerMsg');
+      const newJobBtn = document.getElementById('preactNewJobBtn');
+      const submitBtn = document.getElementById('preactSubmitBtn');
+
+      msgBox.className = 'tracker-msg';
+      if (st === 'COMPLETED') {
+        msgBox.classList.add('success');
+        msgBox.textContent = message || 'Preactivation complete! Work order is now at Update Location Form and ready for field activation.';
+        newJobBtn.classList.remove('hidden');
+        submitBtn.disabled = false;
+      } else if (st === 'ERROR') {
+        msgBox.classList.add('error');
+        msgBox.textContent = message || 'Preactivation stopped with an error.';
+        newJobBtn.classList.remove('hidden');
+        submitBtn.disabled = false;
+      } else {
+        msgBox.textContent = message || 'Queued — waiting for Office MTN Portal worker...';
+        newJobBtn.classList.add('hidden');
+      }
+    }
+
+    function startPreactPolling(requestId, wo) {
+      if (preactState.pollTimer) clearInterval(preactState.pollTimer);
+
+      const pollOnce = async () => {
+        try {
+          const url = `${BASE_APPS_SCRIPT_URL}?action=checkPreactivation&requestId=${encodeURIComponent(requestId)}&wo=${encodeURIComponent(wo)}&_=${Date.now()}`;
+          const res = await fetch(url, { method: 'GET', redirect: 'follow', credentials: 'omit' });
+          const data = await res.json();
+          if (!data || !data.ok) return;
+
+          updatePreactTrackerUI(wo, data.status, data.stages, data.message);
+
+          if (data.status === 'COMPLETED' || data.status === 'ERROR') {
+            clearInterval(preactState.pollTimer);
+            preactState.pollTimer = null;
+            localStorage.removeItem(LS_ACTIVE_JOB_KEY);
+          }
+        } catch (e) {
+          // Keep polling quietly across brief mobile network drops
+        }
+      };
+
+      pollOnce();
+      preactState.pollTimer = setInterval(pollOnce, 3000);
+    }
+
+    async function handlePreactivationSubmit(ev) {
+      ev.preventDefault();
+      showError('');
+
+      const woInput = document.getElementById('preactWorkOrderInput');
+      const wo = cleanWorkOrderString(woInput.value);
+      woInput.value = wo;
+
+      if (wo.startsWith('RITM')) {
+        showError('RITM ServiceNow tickets do not run through MTN Portal Preactivation. Enter an MTNFTTH or MTNFTTO work order.');
+        return;
+      }
+
+      if (!isValidMtnWorkOrder(wo)) {
+        showError('Enter a valid MTN FTTH/FTTO Work Order (e.g. MTNFTTH48985332 or MTNFTTO73419334).');
+        woInput.focus();
+        return;
+      }
+
+      const bestClientCoords = getBestJobCoordinates();
+      const rawPop = document.getElementById('preactPickPointInput').value.trim();
+      let finalPop = '';
+
+      if (rawPop) {
+        const parsed = parseCoordPair(rawPop);
+        if (!parsed) {
+          showError('Pick Point coordinates must be formatted as: latitude, longitude (e.g. 0.102905, 32.509414).');
+          return;
+        }
+        finalPop = parsed;
+      } else if (surveyState.liveGps) {
+        finalPop = `${surveyState.liveGps.lat.toFixed(7)}, ${surveyState.liveGps.lng.toFixed(7)}`;
+      } else if (bestClientCoords) {
+        finalPop = `${bestClientCoords.lat}, ${bestClientCoords.lng}`;
+      } else {
+        showError('Phone GPS is not ready yet. Tap "Refresh GPS" and allow location access, or type Pick Point coordinates manually.');
+        return;
+      }
+
+      const usePhoneForClient = document.getElementById('usePhoneForClientChk').checked;
+      if (usePhoneForClient && !bestClientCoords) {
+        showError('Captured GPS is required when "Override Client Location" is checked.');
+        return;
+      }
+
+      const rawDist = document.getElementById('preactDistanceInput').value.trim();
+      const distanceM = rawDist && Number(rawDist) > 0 ? Math.round(Number(rawDist)) : '';
+      const homesPassed = preactState.newPoleUsed ? preactState.homesPassed : 0;
+
+      const fallbackLat = bestClientCoords ? bestClientCoords.lat : (surveyState.liveGps ? surveyState.liveGps.lat.toFixed(7) : '');
+      const fallbackLng = bestClientCoords ? bestClientCoords.lng : (surveyState.liveGps ? surveyState.liveGps.lng.toFixed(7) : '');
+
+      const submitBtn = document.getElementById('preactSubmitBtn');
+      submitBtn.disabled = true;
+      updatePreactTrackerUI(wo, 'QUEUED', {}, 'Submitting request to Preactivation Queue...');
+
+      try {
+        const payload = {
+          action: 'queuePreactivation',
+          clientName: getCurrentClientName(),
+          workOrder: wo,
+          pickPointCoords: finalPop,
+          usePhoneForClient: usePhoneForClient,
+          phoneLat: String(fallbackLat),
+          phoneLng: String(fallbackLng),
+          distanceM: distanceM !== '' ? String(distanceM) : '',
+          homesPassed: String(homesPassed)
+        };
+
+        const res = await fetch(BASE_APPS_SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          credentials: 'omit',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) || 'Queue submission failed.');
+        }
+
+        localStorage.setItem(LS_ACTIVE_JOB_KEY, JSON.stringify({ requestId: data.requestId, wo }));
+        updatePreactTrackerUI(wo, data.status || 'QUEUED', data.stages || {}, data.message || 'Queued — waiting for Office MTN Portal worker...');
+        startPreactPolling(data.requestId, wo);
+      } catch (err) {
+        submitBtn.disabled = false;
+        showError('Could not queue preactivation: ' + err.message);
+      }
+    }
+
+    /* ---------- Clean Full Reset Across Survey, Materials & Preactivation ---------- */
     function resetForm() {
+      if (preactState.pollTimer) {
+        clearInterval(preactState.pollTimer);
+        preactState.pollTimer = null;
+      }
+      localStorage.removeItem(LS_ACTIVE_JOB_KEY);
+
       selectedIds.clear();
       Object.keys(quantities).forEach((k) => delete quantities[k]);
       routerSerial = '';
@@ -3250,6 +4163,7 @@
 
       document.getElementById('clientName').value = '';
       document.getElementById('surveyClientName').value = '';
+      document.getElementById('preactClientInput').value = '';
 
       const woEl = document.getElementById('workOrder');
       woEl.value = '';
@@ -3258,6 +4172,23 @@
       const sWoEl = document.getElementById('surveyWorkOrder');
       sWoEl.value = '';
       handleWorkOrderInput(sWoEl, 'surveyWoHint', false);
+
+      document.getElementById('preactWorkOrderInput').value = '';
+      document.getElementById('preactPickPointInput').value = '';
+      document.getElementById('preactDistanceInput').value = '';
+      document.getElementById('usePhoneForClientChk').checked = false;
+
+      preactState.pickManuallyEdited = false;
+      preactState.distManuallyEdited = false;
+      preactState.poleManuallyEdited = false;
+      setPreactNewPoleMode(false, false);
+      selectPreactHomesPassed(2);
+      updatePreactCablePreview();
+
+      document.getElementById('preactTrackerCard').classList.remove('show');
+      document.getElementById('preactNewJobBtn').classList.add('hidden');
+      document.getElementById('preactSubmitBtn').disabled = false;
+      document.getElementById('preactSyncBanner').classList.add('hidden');
 
       document.getElementById('latitude').value = '';
       document.getElementById('longitude').value = '';
@@ -3275,7 +4206,6 @@
       updateBadge();
       if (catalogLoaded) renderChecklist();
 
-      // Clear placed survey marks & collapse workspace back to clean Step 1 Setup
       if (surveyMap) surveyMap.closePopup();
       surveyState.marks.forEach((m) => {
         if (m.marker && surveyMap) surveyMap.removeLayer(m.marker);
@@ -3310,16 +4240,8 @@
       loadingEl.textContent = 'Loading materials list...';
       retryBtn.classList.add('hidden');
 
-      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('PASTE_YOUR')) {
-        loadingEl.classList.add('hidden');
-        if (activeStepName === 'MATERIALS') {
-          showError('Please paste your Apps Script /exec URL into APPS_SCRIPT_URL.');
-        }
-        return;
-      }
-
       try {
-        const response = await fetch(APPS_SCRIPT_URL, {
+        const response = await fetch(MATERIALS_SCRIPT_URL, {
           method: 'GET',
           redirect: 'follow',
           credentials: 'omit'
@@ -3357,6 +4279,19 @@
     window.onload = function() {
       setTodayDate();
       fetchMaterialsCatalog();
+      requestHighAccuracyGps(false);
+
+      // Resume Preactivation polling automatically if page was refreshed mid-run
+      try {
+        const savedJob = JSON.parse(localStorage.getItem(LS_ACTIVE_JOB_KEY) || 'null');
+        if (savedJob && savedJob.requestId && savedJob.wo) {
+          document.getElementById('preactWorkOrderInput').value = savedJob.wo;
+          navigateToStep('PREACTIVATE');
+          document.getElementById('preactSubmitBtn').disabled = true;
+          updatePreactTrackerUI(savedJob.wo, 'PROCESSING', {}, 'Reconnecting to active preactivation job...');
+          startPreactPolling(savedJob.requestId, savedJob.wo);
+        }
+      } catch (_) {}
     };
   </script>
 </body>
