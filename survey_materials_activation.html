@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>HC Field Portal — Survey, Materials &amp; Preactivation</title>
+  <title>HC Field Portal - Survey, Materials &amp; Preactivation</title>
 
   <!-- Clean Leaflet 1.9.4 CSS & JS (Loaded without SRI integrity/crossorigin attributes to prevent browser blocking) -->
   <link id="leafletPrimaryCss" rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -1466,7 +1466,7 @@
 
       <!-- Prominent Skip Option -->
       <button type="button" class="skip-survey-btn" onclick="navigateToStep('MATERIALS')">
-        <span>Skip Survey — Go to Material Submission</span>
+        <span>Skip Survey &mdash; Go to Material Submission</span>
         <span aria-hidden="true">&rarr;</span>
       </button>
 
@@ -1497,7 +1497,7 @@
         </div>
 
         <button type="button" id="startSurveyBtn" class="btn btn-primary" style="margin-top: 6px;" onclick="unlockSurveyMap()">
-          Start Field Survey — Open Map
+          Start Field Survey &mdash; Open Map
         </button>
       </div>
 
@@ -1609,7 +1609,7 @@
 
           <div class="map-active-pill">
             <span id="mapActiveSwatch" class="dot-swatch" style="background: #0f766e;"></span>
-            <span id="mapActiveLabel">Client Home — Tap map</span>
+            <span id="mapActiveLabel">Client Home &mdash; Tap map</span>
           </div>
 
           <button type="button" id="fullscreenMapBtn" class="map-fs-btn" onclick="toggleSurveyFullscreen()">
@@ -1768,7 +1768,7 @@
         </div>
         <div id="checklistContainer" class="checklist"></div>
 
-        <button type="button" class="btn btn-primary" onclick="goToStep2()">Okay — Enter Quantities</button>
+        <button type="button" class="btn btn-primary" onclick="goToStep2()">Okay &mdash; Enter Quantities</button>
         <button type="button" class="btn btn-secondary" onclick="navigateToStep('SURVEY')">&larr; Back to Survey</button>
       </div>
 
@@ -2199,7 +2199,7 @@
 
     function cleanWorkOrderString(raw) {
       return String(raw || '')
-        .replace(/[\s​-‏‪-‮⁠-⁯﻿*_~`]+/g, '')
+        .replace(/[\s\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF*_~`]+/g, '')
         .toUpperCase();
     }
 
@@ -2300,7 +2300,7 @@
       } else if (step === 'PREACTIVATE') {
         subtitle.textContent = 'Step 4 of 4: Automated Office Preactivation';
       } else {
-        subtitle.textContent = 'Materials Submitted — Ready for Preactivation';
+        subtitle.textContent = 'Materials Submitted - Ready for Preactivation';
       }
     }
 
@@ -2623,7 +2623,7 @@
             preCoords.textContent = 'Tap Refresh GPS or enter Pick Point lat, lng manually.';
           }
           if (zoomTo19) {
-            showToast('Could not lock GPS — check Location permission');
+            showToast('Could not lock GPS - check Location permission');
           }
         },
         {
@@ -2656,7 +2656,7 @@
       const badge = document.getElementById('gpsAccuracyBadge');
 
       if (dot) dot.style.background = accMeters <= 18 ? '#15803d' : '#2563eb';
-      if (badge) badge.textContent = `GPS ±${accMeters}m`;
+      if (badge) badge.textContent = `GPS \u00B1${accMeters}m`;
 
       if (surveyMap) {
         const latLng = [lat, lng];
@@ -2717,7 +2717,7 @@
           lng: Number(matLng).toFixed(7),
           accuracy: surveyState.liveGps ? Math.round(surveyState.liveGps.accuracy) : '',
           source: surveyState.liveGps
-            ? `Live Phone GPS (±${Math.round(surveyState.liveGps.accuracy)}m)`
+            ? `Live Phone GPS (\u00B1${Math.round(surveyState.liveGps.accuracy)}m)`
             : 'Materials GPS Fields'
         };
       }
@@ -2726,7 +2726,7 @@
           lat: surveyState.liveGps.lat.toFixed(7),
           lng: surveyState.liveGps.lng.toFixed(7),
           accuracy: Math.round(surveyState.liveGps.accuracy),
-          source: `Live Phone GPS (±${Math.round(surveyState.liveGps.accuracy)}m)`
+          source: `Live Phone GPS (\u00B1${Math.round(surveyState.liveGps.accuracy)}m)`
         };
       }
       return null;
@@ -2754,7 +2754,7 @@
           lngInput.value = surveyState.liveGps.lng.toFixed(6);
         }
         if (statusEl) {
-          statusEl.textContent = `Source: Live Phone GPS (±${Math.round(surveyState.liveGps.accuracy)}m)`;
+          statusEl.textContent = `Source: Live Phone GPS (\u00B1${Math.round(surveyState.liveGps.accuracy)}m)`;
           statusEl.style.color = 'var(--ok)';
         }
       }
@@ -2783,7 +2783,7 @@
           };
           latInput.value = pos.coords.latitude.toFixed(6);
           lngInput.value = pos.coords.longitude.toFixed(6);
-          statusEl.textContent = `Locked Phone GPS (±${Math.round(pos.coords.accuracy)}m accuracy)`;
+          statusEl.textContent = `Locked Phone GPS (\u00B1${Math.round(pos.coords.accuracy)}m accuracy)`;
           statusEl.style.color = 'var(--ok)';
           syncPreactGpsStrip();
         },
@@ -2854,7 +2854,7 @@
       if (surveyState.placementMode === 'GPS') {
         dropAtTechnicianGps(typeKey);
       } else {
-        showToast(`${MARK_DEFS[typeKey].categoryLabel} active — tap map to place`);
+        showToast(`${MARK_DEFS[typeKey].categoryLabel} active - tap map to place`);
       }
     }
 
@@ -2867,7 +2867,7 @@
 
     function dropAtTechnicianGps(typeKey) {
       if (!surveyState.liveGps) {
-        showToast('Waiting for GPS lock — stand clear outdoors and tap My GPS');
+        showToast('Waiting for GPS lock - stand clear outdoors and tap My GPS');
         requestHighAccuracyGps(true);
         return;
       }
@@ -2909,7 +2909,7 @@
       document.getElementById('mapActiveSwatch').style.background = def.color;
       const displayTitle = t === 'CLIENT_HOME' ? `${clientLabel} (Home)` : def.categoryLabel;
       const actionPrompt = surveyState.placementMode === 'TAP' ? 'Tap map' : 'Tap button for GPS';
-      document.getElementById('mapActiveLabel').textContent = `${displayTitle} — ${actionPrompt}`;
+      document.getElementById('mapActiveLabel').textContent = `${displayTitle} - ${actionPrompt}`;
     }
 
     /* ==================== MARKER CREATION, DRAGGING, LINES & TOTALS ==================== */
@@ -3114,8 +3114,8 @@
       document.getElementById('summaryTotalDist').textContent = `${totalM.toFixed(1)} m`;
 
       const pickStr = picks.length > 0 ? picks.join(', ') : 'No Pick Pt';
-      const mhStr = mhCount > 0 ? ` · ${mhCount} MH` : '';
-      document.getElementById('summaryCountsVal').textContent = `${npCount} NP · ${epCount} EP · ${pickStr}${mhStr}`;
+      const mhStr = mhCount > 0 ? ` \u00B7 ${mhCount} MH` : '';
+      document.getElementById('summaryCountsVal').textContent = `${npCount} NP \u00B7 ${epCount} EP \u00B7 ${pickStr}${mhStr}`;
 
       document.getElementById('placedMarksToggleLabel').textContent = `Placed Marks (${count})`;
       document.getElementById('mapUndoBtn').disabled = count === 0;
@@ -3194,7 +3194,7 @@
     function getClientKmlFilename() {
       const raw = getCurrentClientName() || 'Client Survey';
       const cleaned = raw
-        .replace(/[<>:"/\|?* -]+/g, ' ')
+        .replace(/[<>:"/\\|?*\x00-\x1F]+/g, ' ')
         .replace(/\s+/g, ' ')
         .trim()
         .replace(/^\.+|\.+$/g, '');
@@ -3423,7 +3423,7 @@
 
     function cleanSerialString(raw) {
       return String(raw || '')
-        .replace(/[\s​-‏‪-‮⁠-⁯﻿]+/g, '')
+        .replace(/[\s\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]+/g, '')
         .toUpperCase()
         .replace(/^SN[:\-]*/i, '');
     }
@@ -3626,7 +3626,7 @@
             if (/^[A-Z0-9]{16}$/.test(cleaned)) {
               applyScannedSerial(cleaned);
             } else {
-              statusEl.textContent = `Skipped "${cleaned.slice(0, 12)}..." (${cleaned.length} chars) — Aim lower at the 16-char SN barcode.`;
+              statusEl.textContent = `Skipped "${cleaned.slice(0, 12)}..." (${cleaned.length} chars) - Aim lower at the 16-char SN barcode.`;
             }
           },
           () => {}
@@ -3823,7 +3823,7 @@
         const lat = surveyState.liveGps.lat.toFixed(7);
         const lng = surveyState.liveGps.lng.toFixed(7);
         strip.className = 'preact-gps-strip';
-        title.textContent = `Phone GPS Ready (±${acc}m)`;
+        title.textContent = `Phone GPS Ready (\u00B1${acc}m)`;
         coords.textContent = `${lat}, ${lng} (Active fallback)`;
       }
     }
@@ -3837,7 +3837,7 @@
         const mat = catalog.materials.find((m) => m.id === id);
         if (mat) {
           const lbl = mat.label.toLowerCase();
-          if (/pole/.test(lbl) && !/bracket|clamp|strap|hook|band/.test(lbl)) {
+          if (/\bpole\b/.test(lbl) && !/bracket|clamp|strap|hook|band/.test(lbl)) {
             return true;
           }
         }
@@ -3902,7 +3902,7 @@
       if (cName || wOrder || syncedNotes.length > 0) {
         const parts = [];
         if (wOrder) parts.push(`WO: ${wOrder}`);
-        if (syncedNotes.length > 0) parts.push(syncedNotes.join(' · '));
+        if (syncedNotes.length > 0) parts.push(syncedNotes.join(' \u00B7 '));
         syncBanner.textContent = `Carried over: ${parts.join(' | ')}`;
         syncBanner.classList.remove('hidden');
       } else {
@@ -3919,7 +3919,7 @@
           `${surveyState.liveGps.lat.toFixed(7)}, ${surveyState.liveGps.lng.toFixed(7)}`;
         preactState.pickManuallyEdited = true;
       } else {
-        showError('Phone GPS is not acquired yet — tap Refresh GPS first.');
+        showError('Phone GPS is not acquired yet - tap Refresh GPS first.');
       }
     }
 
@@ -3971,15 +3971,15 @@
 
       if (st === 'RUNNING') {
         row.classList.add('running');
-        dot.textContent = '…';
+        dot.textContent = '\u2026';
         lbl.textContent = 'Submitting...';
       } else if (st === 'DONE') {
         row.classList.add('done');
-        dot.textContent = '✓';
+        dot.textContent = '\u2713';
         lbl.textContent = 'Submitted';
       } else if (st === 'SKIPPED') {
         row.classList.add('skipped');
-        dot.textContent = '↷';
+        dot.textContent = '\u21B7';
         lbl.textContent = 'Already Closed';
       } else if (st === 'FAILED') {
         row.classList.add('failed');
@@ -4026,7 +4026,7 @@
         newJobBtn.classList.remove('hidden');
         submitBtn.disabled = false;
       } else {
-        msgBox.textContent = message || 'Queued — waiting for Office MTN Portal worker...';
+        msgBox.textContent = message || 'Queued - waiting for Office MTN Portal worker...';
         newJobBtn.classList.add('hidden');
       }
     }
@@ -4140,7 +4140,7 @@
         }
 
         localStorage.setItem(LS_ACTIVE_JOB_KEY, JSON.stringify({ requestId: data.requestId, wo }));
-        updatePreactTrackerUI(wo, data.status || 'QUEUED', data.stages || {}, data.message || 'Queued — waiting for Office MTN Portal worker...');
+        updatePreactTrackerUI(wo, data.status || 'QUEUED', data.stages || {}, data.message || 'Queued - waiting for Office MTN Portal worker...');
         startPreactPolling(data.requestId, wo);
       } catch (err) {
         submitBtn.disabled = false;
@@ -4222,7 +4222,7 @@
       document.getElementById('placedMarksList').classList.add('hidden');
       document.getElementById('placedMarksChevron').innerHTML = '&#9662;';
       document.getElementById('kmlDownloadTip').classList.add('hidden');
-      document.getElementById('startSurveyBtn').textContent = 'Start Field Survey — Open Map';
+      document.getElementById('startSurveyBtn').textContent = 'Start Field Survey - Open Map';
       document.getElementById('surveySetupCard').classList.remove('hidden');
       document.getElementById('surveyCompactBar').classList.add('hidden');
       document.getElementById('surveyWorkspace').classList.add('hidden');
