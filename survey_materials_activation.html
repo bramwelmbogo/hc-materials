@@ -1682,6 +1682,12 @@
         Retry Loading Materials List
       </button>
 
+      <!-- Prominent Skip Option: Materials -> Preactivation -->
+<button type="button" class="skip-survey-btn" onclick="navigateToStep('PREACTIVATE')">
+  <span>Skip Materials &mdash; Go to Preactivation</span>
+  <span aria-hidden="true">&rarr;</span>
+</button>
+      
       <!-- STEP 2: JOB DETAILS & MATERIAL SELECTION -->
       <div id="step1View" class="hidden">
         <div class="field">
@@ -2158,26 +2164,50 @@
       );
     }
 
-    function syncClientFromSurvey(val) {
-      document.getElementById('clientName').value = val;
-      document.getElementById('preactClientInput').value = val;
-      refreshAllSurveyLabels();
-      updateStepNavAvailability();
-    }
+    function formatTitleCaseName(raw) {
+  return String(raw || '').replace(/\b([a-z])/g, (_, ch) => ch.toUpperCase());
+}
 
-    function syncClientFromMaterials(val) {
-      document.getElementById('surveyClientName').value = val;
-      document.getElementById('preactClientInput').value = val;
-      refreshAllSurveyLabels();
-      updateStepNavAvailability();
-    }
+function applyClientNameFormatting(inputEl) {
+  const start = inputEl.selectionStart;
+  const end = inputEl.selectionEnd;
+  const formatted = formatTitleCaseName(inputEl.value);
 
-    function syncClientFromPreact(val) {
-      document.getElementById('clientName').value = val;
-      document.getElementById('surveyClientName').value = val;
-      refreshAllSurveyLabels();
-      updateStepNavAvailability();
+  if (inputEl.value !== formatted) {
+    inputEl.value = formatted;
+    if (start !== null && end !== null) {
+      inputEl.setSelectionRange(start, end);
     }
+  }
+  return formatted;
+}
+
+function syncClientFromSurvey(val) {
+  const el = document.getElementById('surveyClientName');
+  const formatted = el ? applyClientNameFormatting(el) : formatTitleCaseName(val);
+  document.getElementById('clientName').value = formatted;
+  document.getElementById('preactClientInput').value = formatted;
+  refreshAllSurveyLabels();
+  updateStepNavAvailability();
+}
+
+function syncClientFromMaterials(val) {
+  const el = document.getElementById('clientName');
+  const formatted = el ? applyClientNameFormatting(el) : formatTitleCaseName(val);
+  document.getElementById('surveyClientName').value = formatted;
+  document.getElementById('preactClientInput').value = formatted;
+  refreshAllSurveyLabels();
+  updateStepNavAvailability();
+}
+
+function syncClientFromPreact(val) {
+  const el = document.getElementById('preactClientInput');
+  const formatted = el ? applyClientNameFormatting(el) : formatTitleCaseName(val);
+  document.getElementById('clientName').value = formatted;
+  document.getElementById('surveyClientName').value = formatted;
+  refreshAllSurveyLabels();
+  updateStepNavAvailability();
+}
 
     function syncWorkOrderFromSurvey(el) {
       handleWorkOrderInput(el, 'surveyWoHint', false);
@@ -4277,21 +4307,20 @@
     }
 
     window.onload = function() {
-      setTodayDate();
-      fetchMaterialsCatalog();
-      requestHighAccuracyGps(false);
+  setTodayDate();
+  fetchMaterialsCatalog();
 
-      // Resume Preactivation polling automatically if page was refreshed mid-run
-      try {
-        const savedJob = JSON.parse(localStorage.getItem(LS_ACTIVE_JOB_KEY) || 'null');
-        if (savedJob && savedJob.requestId && savedJob.wo) {
-          document.getElementById('preactWorkOrderInput').value = savedJob.wo;
-          navigateToStep('PREACTIVATE');
-          document.getElementById('preactSubmitBtn').disabled = true;
-          updatePreactTrackerUI(savedJob.wo, 'PROCESSING', {}, 'Reconnecting to active preactivation job...');
-          startPreactPolling(savedJob.requestId, savedJob.wo);
-        }
-      } catch (_) {}
+  // Resume Preactivation polling only if an active job was running before refresh
+  try {
+    const savedJob = JSON.parse(localStorage.getItem(LS_ACTIVE_JOB_KEY) || 'null');
+    if (savedJob && savedJob.requestId && savedJob.wo) {
+      document.getElementById('preactWorkOrderInput').value = savedJob.wo;
+      navigateToStep('PREACTIVATE');
+      document.getElementById('preactSubmitBtn').disabled = true;
+      updatePreactTrackerUI(savedJob.wo, 'PROCESSING', {}, 'Reconnecting to active preactivation job...');
+      startPreactPolling(savedJob.requestId, savedJob.wo);
+    }
+  } catch (_) {}
     };
   </script>
 </body>
