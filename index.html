@@ -3304,7 +3304,7 @@ function syncClientFromPreact(val) {
       setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
 
       const tip = document.getElementById('kmlDownloadTip');
-      tip.innerHTML = `Downloaded "<strong>${escapeHtml(fileName)}</strong>". Tap <strong>Open/Share</strong> on Chrome's download notification or <strong>&#8942; &rarr; Downloads &rarr; Share</strong> to send via WhatsApp, Telegram, or Gmail.`;
+      tip.innerHTML = `Downloaded "<strong>${escapeHtml(fileName)}</strong>". Tap <strong>Open/Share</strong> on Chrome's download notification or <strong>&#8942; &rarr; Downloads &rarr; Share</strong> to send via WhatsApp.`;
       tip.classList.remove('hidden');
     }
 
