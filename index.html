@@ -2607,7 +2607,8 @@ function syncClientFromPreact(val) {
         },
         (err) => {
           if (dot) dot.style.background = '#b91c1c';
-          if (badge) badge.textContent = 'GPS blocked';
+        const reason = err.code === 1 ? 'Permission' : (err.code === 2 ? 'No signal' : (err.code === 3 ? 'Timeout' : err.message));
+          if (badge) badge.textContent = 'GPS blocked (' + reason + ')';
           if (matStatus && !surveyState.liveGps) {
             matStatus.textContent = 'GPS unavailable (' + err.message + '). You may type coordinates or retry.';
           }
